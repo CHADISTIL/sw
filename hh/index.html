@@ -1048,7 +1048,145 @@ function computeEnv(an, totalFrames, M) {
   return env;
 }
 
-function createRenderer(cfg, w, h, bitmap, lines, env) {
+/* ======================================================
+   بنك الصور (تحميل كسول + تصغير + إبقاء 3 صور فقط في الذاكرة)
+   ====================================================== */
+class ImageBank {
+  constructor(files, maxDim) { this.files = files || []; this.maxDim = maxDim; this.map = new Map(); this.pend = new Map(); this.key = ""; }
+  get n() { return this.files.length; }
+  get(i) { const b = this.map.get(i); return b && b.width ? b : null; }
+  load(i) {
+    if (this.map.has(i)) return Promise.resolve();
+    if (this.pend.has(i)) return this.pend.get(i);
+    const p = (async () => {
+      let bm = null;
+      try {
+        const full = await createImageBitmap(this.files[i]);
+        const s = Math.min(1, this.maxDim / Math.max(full.width, full.height));
+        if (s < 1) {
+          try { bm = await createImageBitmap(full, { resizeWidth: Math.max(1, Math.round(full.width * s)), resizeHeight: Math.max(1, Math.round(full.height * s)), resizeQuality: "high" }); full.close(); }
+          catch (e) { bm = full; }
+        } else bm = full;
+      } catch (e) { console.warn("image", e); }
+      this.map.set(i, bm); this.pend.delete(i);
+    })();
+    this.pend.set(i, p);
+    return p;
+  }
+  async ensure(idxs) {
+    const keep = new Set(idxs);
+    await Promise.all([...keep].map(i => this.load(i)));
+    for (const [i, bm] of [...this.map]) if (!keep.has(i)) { try { bm && bm.close && bm.close(); } catch (e) {} this.map.delete(i); }
+  }
+  closeAll() { for (const bm of this.map.values()) { try { bm && bm.close && bm.close(); } catch (e) {} } this.map.clear(); this.key = ""; }
+}
+
+function makeSeq(N, shuffle, seed) {
+  const a = Array.from({ length: N }, (_, i) => i);
+  if (shuffle) {
+    let s = (seed | 0) || 1; const rnd = () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; }
+  }
+  return a;
+}
+
+// موضع الزمن ضمن تسلسل الصور: starts = حدود الشرائح (وضع المزامنة) أو null
+function slotAt(t, each, starts) {
+  if (starts && starts.length > 1) {
+    let lo = 0, hi = starts.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (starts[m] <= t) lo = m; else hi = m - 1; }
+    const len = lo + 1 < starts.length ? starts[lo + 1] - starts[lo] : Math.max(each, 6);
+    return { k: lo, tb: t - starts[lo], len: Math.max(0.3, len) };
+  }
+  const k = Math.max(0, Math.floor(t / each));
+  return { k, tb: t - k * each, len: each };
+}
+
+const TRANS_LIST = ["fade", "slideL", "slideR", "slideU", "slideD", "zoom", "wipe", "iris", "blinds", "dissolve", "flip"];
+const TRANS_OPTS = [["random", "عشوائي (تنويع)"], ["fade", "تلاشي"], ["slideL", "انزلاق لليسار"], ["slideR", "انزلاق لليمين"], ["slideU", "انزلاق للأعلى"], ["slideD", "انزلاق للأسفل"], ["zoom", "تكبير"], ["wipe", "مسح"], ["iris", "دائرة متسعة"], ["blinds", "شرائح"], ["dissolve", "مربعات متلاشية"], ["flip", "قلب"], ["none", "قطع مباشر"]];
+
+// مبدّل انتقال عام: الأصل في المركز، A و B دوال ترسم كل صورة في المستطيل (-W/2..W/2)
+function drawTrans(c, W, H, A, B, p, kind, seed) {
+  const hw = W / 2, hh = H / 2, ga = c.globalAlpha;
+  if (kind === "none" || p >= 1) { B(c); return; }
+  const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+  c.save(); c.beginPath(); c.rect(-hw, -hh, W, H); c.clip();
+  const sub = (fn) => { c.save(); fn(); c.restore(); };
+  switch (kind) {
+    case "fade": A(c); c.globalAlpha = ga * e; B(c); break;
+    case "slideL": case "slideR": case "slideU": case "slideD": {
+      const dx = kind === "slideL" ? -1 : kind === "slideR" ? 1 : 0, dy = kind === "slideU" ? -1 : kind === "slideD" ? 1 : 0;
+      sub(() => { c.translate(dx * e * W, dy * e * H); A(c); });
+      sub(() => { c.translate(-dx * (1 - e) * W, -dy * (1 - e) * H); B(c); });
+      break;
+    }
+    case "zoom":
+      sub(() => { c.scale(1 + e * 0.35, 1 + e * 0.35); A(c); });
+      sub(() => { const s = 0.75 + 0.25 * e; c.scale(s, s); c.globalAlpha = ga * e; B(c); });
+      break;
+    case "wipe": A(c); sub(() => { c.beginPath(); c.rect(-hw, -hh, W * e, H); c.clip(); B(c); }); break;
+    case "iris": A(c); sub(() => { c.beginPath(); c.arc(0, 0, e * Math.hypot(hw, hh), 0, Math.PI * 2); c.clip(); B(c); }); break;
+    case "blinds": A(c); sub(() => {
+      c.beginPath(); const n = 10, sw = W / n;
+      for (let i = 0; i < n; i++) c.rect(-hw + i * sw, -hh, sw * e + 0.5, H);
+      c.clip(); B(c);
+    }); break;
+    case "dissolve": A(c); sub(() => {
+      c.beginPath(); const cols = 16, rows = 9, cw = W / cols, ch = H / rows;
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) if (hash01(i * 7.31 + j * 3.77 + seed) < e) c.rect(-hw + i * cw - 0.5, -hh + j * ch - 0.5, cw + 1, ch + 1);
+      c.clip(); B(c);
+    }); break;
+    case "flip":
+      if (e < 0.5) sub(() => { c.scale(Math.max(0.002, Math.cos(e * Math.PI)), 1); A(c); });
+      else sub(() => { c.scale(Math.max(0.002, -Math.cos(e * Math.PI)), 1); B(c); });
+      break;
+    default: B(c);
+  }
+  c.restore();
+}
+
+function drawImgFit(c, bm, W, H, fit, zoom, px, py) {
+  if (!bm) return;
+  const bw = bm.width, bh = bm.height;
+  const s = (fit === "cover" ? Math.max(W / bw, H / bh) : Math.min(W / bw, H / bh)) * (zoom || 1);
+  c.save();
+  if (px || py) c.translate(px, py);
+  c.scale(s, s);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  try { c.drawImage(bm, -bw / 2, -bh / 2); } catch (e) {}
+  c.restore();
+}
+
+// يرسم "معرضاً" (صورة أو انتقال بين صورتين) في المركز (0,0) بحجم W×H
+function drawGallery(c, bank, order, spec, t, W, H) {
+  const N = bank.n; if (!N) return;
+  const sl = slotAt(t, spec.each, spec.starts), k = sl.k;
+  const idx = order[k % N], prevIdx = order[((k - 1) % N + N) % N];
+  const kb = spec.kb || 0;
+  const kbOf = (kk, u) => {
+    if (!(kb > 0)) return null;
+    const e = clamp(u, 0, 1.15), z = (kk % 2) ? 1 - e : e, sg = (kk % 2) ? -1 : 1;
+    return { zoom: 1 + kb * (0.5 + 0.5 * z), px: (e - 0.5) * kb * W * 0.4 * sg, py: (e - 0.5) * kb * H * 0.2 * sg };
+  };
+  const draw = (bm, kk, u) => c => { const s = kbOf(kk, u); drawImgFit(c, bm, W, H, spec.fit, s ? s.zoom : 1, s ? s.px : 0, s ? s.py : 0); };
+  const T = N > 1 && k > 0 ? Math.min(spec.trans, sl.len * 0.6) : 0;
+  const u = sl.tb / sl.len;
+  const B = draw(bank.get(idx), k, u);
+  if (T > 0 && sl.tb < T && spec.kind !== "none") {
+    const kind = spec.kind === "random" ? TRANS_LIST[Math.floor(hash01(k * 13.7 + spec.seed) * TRANS_LIST.length)] : spec.kind;
+    const A = draw(bank.get(prevIdx), k - 1, 1 + sl.tb / sl.len);
+    drawTrans(c, W, H, A, B, sl.tb / T, kind, k * 5.1 + spec.seed);
+  } else B(c);
+}
+
+// الصور المطلوبة في لحظة ما (الحالية والسابقة والتالية)
+function galNeeds(bank, order, spec, t) {
+  const N = bank.n; if (!N) return [];
+  const k = slotAt(t, spec.each, spec.starts).k;
+  return [order[((k - 1) % N + N) % N], order[k % N], order[(k + 1) % N]];
+}
+
+function createRenderer(cfg, w, h, banks, lines, env) {
   const fps = cfg.fps, dt = 1 / fps, sc = h / 360;
   const prev = new Float32Array(NB), vals = new Float32Array(NB);
   const L = cfg.lyr, V = cfg.viz, B = cfg.beat, BG = cfg.bg, P = cfg.prog;
@@ -1063,13 +1201,11 @@ function createRenderer(cfg, w, h, bitmap, lines, env) {
     if (ctx.roundRect) ctx.roundRect(x, y, wd, ht, Math.max(0, Math.min(r, wd / 2, ht / 2))); else ctx.rect(x, y, wd, ht);
   }
 
-  /* ----- الخلفية + تفاعل الصورة ----- */
+  /* ----- الخلفية (معرض صور + تفاعل الإيقاع) ----- */
   function drawBackground(ctx, t, bt) {
     ctx.globalCompositeOperation = "source-over";
     ctx.fillStyle = BG.color; ctx.fillRect(0, 0, w, h);
-    if (bitmap) {
-      const sw = bitmap.width, sh = bitmap.height;
-      const k0 = BG.fit === "cover" ? Math.max(w / sw, h / sh) : Math.min(w / sw, h / sh);
+    if (bgBank && bgBank.n) {
       let zoom = 1, rot = 0, dx = 0, dy = 0;
       if (B.on) {
         zoom += (B.zoom / 100) * bt;
@@ -1082,9 +1218,8 @@ function createRenderer(cfg, w, h, bitmap, lines, env) {
       ctx.save();
       ctx.translate(w / 2 + dx, h / 2 + dy);
       ctx.rotate(rot);
-      ctx.scale(zoom * k0, zoom * k0);
-      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(bitmap, -sw / 2, -sh / 2);
+      ctx.scale(zoom, zoom);
+      drawGallery(ctx, bgBank, bgOrder, gSpec, t, w, h);
       ctx.restore();
       if (BG.dim > 0) { ctx.fillStyle = "rgba(0,0,0," + BG.dim + ")"; ctx.fillRect(0, 0, w, h); }
     }
@@ -1489,7 +1624,266 @@ function createRenderer(cfg, w, h, bitmap, lines, env) {
     drawBlock(ctx, ln, cx, cy, px, L.mode === "fill" ? lineProgress(ln, t) : null, o, fx);
   }
 
+  /* ===== الطبقات الجديدة: معرض الصور، الصورة العلوية، الجسيمات، الانفجارات، الأشعة، الفينييت ===== */
+  const G = cfg.gal, O = cfg.ov, PT = cfg.pt, FX = cfg.fx, RY = cfg.ray, VG = cfg.vg;
+  const bgBank = banks && banks.bg, ovBank = banks && banks.ov;
+  const bgOrder = bgBank ? makeSeq(bgBank.n, G.shuffle, 11) : [], ovOrder = ovBank ? makeSeq(ovBank.n, O.shuffle, 29) : [];
+  const gSpec = { each: Math.max(0.5, G.each), trans: G.trans, kind: G.kind, fit: BG.fit, kb: G.kb / 100, seed: 3, starts: null };
+  if (G.sync && lines && lines.length) {
+    const st = [0]; lines.forEach(l => { if (l.t > st[st.length - 1] + 0.8) st.push(l.t); });
+    if (st.length > 1) gSpec.starts = st;
+  }
+  const oSpec = { each: Math.max(0.5, O.each), trans: O.trans, kind: O.kind, fit: O.fit, kb: 0, seed: 17, starts: null };
+  let lastPrep = "";
+  function prepare(t) {
+    const a = bgBank && bgBank.n ? galNeeds(bgBank, bgOrder, gSpec, t) : [], b = O.on && ovBank && ovBank.n ? galNeeds(ovBank, ovOrder, oSpec, t) : [];
+    const key = a.join(",") + "|" + b.join(",");
+    if (key === lastPrep) return null;
+    lastPrep = key;
+    return Promise.all([a.length ? bgBank.ensure(a) : 0, b.length ? ovBank.ensure(b) : 0]);
+  }
+
+  function drawOverlay(ctx, t, bt) {
+    if (!O.on || !ovBank || !ovBank.n) return;
+    const circle = O.shape === "circle";
+    const H = O.size / 100 * h * (1 + O.beat / 100 * bt), W = circle ? H : H * O.aspect;
+    const rad = O.shape === "rounded" ? Math.min(W, H) * 0.14 : 0;
+    const path = () => {
+      if (circle) { ctx.beginPath(); ctx.arc(0, 0, H / 2, 0, Math.PI * 2); }
+      else rr(ctx, -W / 2, -H / 2, W, H, rad);
+      if (O.hole) { ctx.moveTo(H * 0.055, 0); ctx.arc(0, 0, H * 0.055, 0, Math.PI * 2); }
+    };
+    ctx.save();
+    ctx.translate(O.x / 100 * w, O.y / 100 * h);
+    ctx.rotate((O.rot + O.spin * t) * Math.PI / 180);
+    ctx.globalAlpha = clamp(O.opacity / 100, 0, 1);
+    if (O.shadow || O.glow > 0) {
+      ctx.save();
+      path();
+      if (O.glow > 0) { ctx.shadowColor = O.borderColor; ctx.shadowBlur = O.glow / 100 * 46 * sc * (0.55 + 0.9 * clamp(bt, 0, 1.2)); }
+      else { ctx.shadowColor = "rgba(0,0,0,0.55)"; ctx.shadowBlur = 26 * sc; ctx.shadowOffsetY = 8 * sc; }
+      ctx.fillStyle = "#000"; ctx.fill("evenodd");
+      ctx.restore();
+    }
+    ctx.save();
+    path(); ctx.clip("evenodd");
+    drawGallery(ctx, ovBank, ovOrder, oSpec, t, W, H);
+    ctx.restore();
+    if (O.border > 0) {
+      path(); ctx.lineWidth = O.border * sc; ctx.strokeStyle = O.borderColor; ctx.lineJoin = "round"; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ----- الجسيمات (نجوم، ريش، غبار ...) ----- */
+  const spriteCache = new Map();
+  function ptColor(i) {
+    if (PT.mode === "white") return "#ffffff";
+    const f = (i % 8) / 7;
+    return PT.mode === "rainbow" ? "hsl(" + Math.round(f * 330) + ",90%,68%)" : lerpColor(PT.c1, PT.c2, f);
+  }
+  function makeSprite(type, color) {
+    const S = 96, cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(S, S) : Object.assign(document.createElement("canvas"), { width: S, height: S });
+    const g = cv.getContext("2d"); g.translate(S / 2, S / 2);
+    g.fillStyle = color; g.strokeStyle = color; g.lineJoin = "round"; g.lineCap = "round";
+    const glowDot = (r, a0) => {
+      const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+      gr.addColorStop(0, color); gr.addColorStop(a0, color); gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+    };
+    switch (type) {
+      case "stars": {
+        g.beginPath();
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; g.lineTo(Math.cos(a) * 40, Math.sin(a) * 40); g.quadraticCurveTo(Math.cos(a + Math.PI / 4) * 6, Math.sin(a + Math.PI / 4) * 6, Math.cos(a + Math.PI / 2) * 40, Math.sin(a + Math.PI / 2) * 40); }
+        g.fill();
+        break;
+      }
+      case "star5": {
+        g.beginPath();
+        for (let i = 0; i < 10; i++) { const r = i % 2 ? 17 : 40, a = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+        g.closePath(); g.fill(); break;
+      }
+      case "dust": case "fireflies": glowDot(type === "dust" ? 30 : 44, type === "dust" ? 0.1 : 0.18); break;
+      case "embers": glowDot(30, 0.3); break;
+      case "snow": glowDot(30, 0.55); break;
+      case "rain": g.lineWidth = 5; g.beginPath(); g.moveTo(0, -40); g.lineTo(0, 40); g.globalAlpha = 0.9; g.stroke(); break;
+      case "bubbles":
+        g.lineWidth = 4; g.globalAlpha = 0.9; g.beginPath(); g.arc(0, 0, 36, 0, Math.PI * 2); g.stroke();
+        g.globalAlpha = 0.13; g.fill(); g.globalAlpha = 0.85; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 25, -2.6, -1.9); g.stroke(); break;
+      case "feathers": {
+        g.beginPath(); g.moveTo(0, -42);
+        g.bezierCurveTo(26, -28, 28, 12, 0, 40); g.bezierCurveTo(-28, 12, -26, -28, 0, -42); g.globalAlpha = 0.88; g.fill();
+        g.globalAlpha = 1; g.strokeStyle = "rgba(0,0,0,0.28)"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, -38); g.lineTo(0, 46); g.stroke();
+        g.lineWidth = 1.6; for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(0, i * 9); g.lineTo(i % 2 ? 15 : -15, i * 9 - 9); g.stroke(); }
+        break;
+      }
+      case "petals":
+        g.beginPath(); g.moveTo(0, -38); g.bezierCurveTo(30, -22, 26, 24, 0, 38); g.bezierCurveTo(-26, 24, -30, -22, 0, -38); g.fill(); break;
+      case "hearts":
+        g.beginPath(); g.moveTo(0, 32); g.bezierCurveTo(-52, -4, -26, -42, 0, -16); g.bezierCurveTo(26, -42, 52, -4, 0, 32); g.fill(); break;
+      case "notes":
+        g.font = "700 78px 'Segoe UI Symbol','Noto Sans Symbols2',serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("♪", 0, 6); break;
+    }
+    return cv;
+  }
+  function sprite(type, col) {
+    const k = type + col; let s = spriteCache.get(k);
+    if (!s) { s = makeSprite(type, col); spriteCache.set(k, s); }
+    return s;
+  }
+  let flow = null, lastT = -1, energy = 0;
+  function drawParticles(ctx, t, bt, feat) {
+    if (flow === null) flow = t;
+    const dtl = lastT < 0 ? 0 : clamp(t - lastT, 0, 0.25);
+    lastT = t;
+    let en = 0; for (let i = 0; i < 24; i++) en += feat.bands[i]; en = en / 24 / 255;
+    energy += (en - energy) * 0.15;
+    flow += dtl * (1 + PT.react / 100 * energy * 2.2);
+    const type = PT.type, a = PT.angle * Math.PI / 180, vx = Math.cos(a), vy = Math.sin(a);
+    const m = 0.08 * Math.max(w, h), ww = w + m * 2, hh = h + m * 2;
+    const spd = PT.speed / 100, baseSize = PT.size / 100 * h;
+    const wander = type === "fireflies", rot = type === "feathers" || type === "petals" || type === "notes" || type === "hearts";
+    ctx.save();
+    if (PT.glow) ctx.globalCompositeOperation = "lighter";
+    for (let i = 0; i < PT.count; i++) {
+      const r1 = hash01(i * 3.1 + 1), r2 = hash01(i * 5.7 + 2), r3 = hash01(i * 7.3 + 3), r4 = hash01(i * 11.9 + 4), r5 = hash01(i * 13.3 + 5);
+      const z = 1 - PT.depth / 100 * (1 - r3);
+      const sp = (0.5 + r4) * z;
+      const dist = flow * spd * sp * h;
+      let x = r1 * ww + vx * dist, y = r2 * hh + vy * dist;
+      const sw = Math.sin(flow * (0.6 + r5 * 1.2) + r1 * 20) * PT.sway / 100 * h * 0.09;
+      x += -vy * sw; y += vx * sw;
+      if (wander) { x += Math.sin(flow * 0.7 + i) * h * 0.04; y += Math.cos(flow * 0.9 + i * 1.7) * h * 0.04; }
+      x = ((x % ww) + ww) % ww - m; y = ((y % hh) + hh) % hh - m;
+      let size = baseSize * (1 + PT.sizeVar / 100 * (r2 - 0.5) * 1.6) * (0.55 + 0.45 * z) * (1 + PT.pulse / 100 * bt * 0.9);
+      let al = PT.opacity / 100 * (0.45 + 0.55 * z);
+      if (PT.twinkle > 0) al *= 1 - PT.twinkle / 100 * (0.5 + 0.5 * Math.sin(flow * (1.5 + r5 * 3.5) + r1 * 30));
+      if (al < 0.01 || size < 0.5) continue;
+      let ang = 0;
+      if (type === "rain") ang = Math.atan2(vy, vx) - Math.PI / 2;
+      else if (rot) ang = r1 * 6.28 + Math.sin(flow * (0.8 + r4) + r2 * 9) * 0.9 + flow * (r5 - 0.5) * 0.8;
+      else if (type === "stars" || type === "star5") ang = flow * (r5 - 0.5) * 0.6;
+      const sx = type === "rain" ? 0.14 : 1, sy = type === "rain" ? 1.1 + PT.speed / 60 : 1;
+      const s = size / 96 * 2.2, cs = Math.cos(ang), sn = Math.sin(ang);
+      ctx.globalAlpha = clamp(al, 0, 1);
+      ctx.setTransform(cs * s * sx, sn * s * sx, -sn * s * sy, cs * s * sy, x, y);
+      ctx.drawImage(sprite(type, ptColor(i)), -48, -48);
+    }
+    ctx.restore();
+  }
+
+  /* ----- انفجارات وتموّجات على النبضة ----- */
+  const bursts = []; let lastSpawn = -99, fxLast = -1;
+  function fxColor(i, seed) {
+    if (FX.rainbow) return "hsl(" + Math.round(hash01(i * 3.7 + seed) * 360) + ",95%,62%)";
+    return lerpColor(FX.c1, FX.c2, hash01(i * 3.7 + seed));
+  }
+  function spawn(t, strength) {
+    if (bursts.length >= 12) bursts.shift();
+    const sd = Math.floor(t * 997) % 9973 + 1;
+    const x = FX.pos === "custom" ? FX.x / 100 : 0.12 + 0.76 * hash01(sd * 1.7), y = FX.pos === "custom" ? FX.y / 100 : 0.14 + 0.5 * hash01(sd * 2.9);
+    bursts.push({ t0: t, x: x * w, y: y * h, sd, k: clamp(0.6 + strength * 0.5, 0.6, 1.3) });
+  }
+  function drawBurst(ctx, b, t) {
+    const age = t - b.t0, life = FX.life; if (age < 0 || age > life) return;
+    const u = age / life, n = FX.count, R = FX.spread / 100 * h * b.k, size = FX.size / 100 * h, style = FX.style;
+    ctx.save(); ctx.translate(b.x, b.y);
+    if (style === "ripples") {
+      ctx.lineWidth = Math.max(1.5, size * 0.55);
+      for (let r = 0; r < 3; r++) {
+        const uu = clamp((age - r * life * 0.16) / (life * 0.7), 0, 1); if (uu <= 0 || uu >= 1) continue;
+        ctx.globalAlpha = (1 - uu) * 0.9; ctx.strokeStyle = fxColor(r * 2, b.sd);
+        ctx.beginPath(); ctx.arc(0, 0, R * 1.2 * easeOutCubic(uu), 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.restore(); return;
+    }
+    const glow = style === "fireworks" || style === "sparkles";
+    if (glow) ctx.globalCompositeOperation = "lighter";
+    const g = FX.gravity / 100 * h * 0.9;
+    for (let i = 0; i < n; i++) {
+      const r1 = hash01(i * 2.3 + b.sd), r2 = hash01(i * 4.1 + b.sd * 3), r3 = hash01(i * 6.7 + b.sd * 7);
+      let ang = (i / n) * Math.PI * 2 + r1 * 0.5, sp = R * (0.45 + 0.55 * r2);
+      let px, py, al = 1 - u * u, sz = size * (0.6 + 0.8 * r3);
+      if (style === "fireworks") {
+        const e = 1 - Math.exp(-age * 3.2);
+        px = Math.cos(ang) * sp * e; py = Math.sin(ang) * sp * e + g * age * age * 0.5;
+        al = Math.pow(1 - u, 1.4) * (0.7 + 0.3 * Math.sin(age * 30 + i));
+        ctx.globalAlpha = clamp(al, 0, 1); ctx.fillStyle = fxColor(i, b.sd);
+        ctx.beginPath(); ctx.arc(px, py, sz * (1 - u * 0.5), 0, Math.PI * 2); ctx.fill();
+        const tl = Math.min(0.12, age);
+        ctx.globalAlpha = clamp(al * 0.4, 0, 1); ctx.beginPath(); ctx.arc(px - Math.cos(ang) * sp * 0.1 * tl * 4, py - Math.sin(ang) * sp * 0.1 * tl * 4, sz * 0.6, 0, Math.PI * 2); ctx.fill();
+      } else if (style === "confetti") {
+        ang = -Math.PI / 2 + (r1 - 0.5) * 2.4;
+        const e = 1 - Math.exp(-age * 2.6);
+        px = Math.cos(ang) * sp * 1.5 * e + Math.sin(age * 4 + i) * sz; py = Math.sin(ang) * sp * 1.5 * e + g * 1.4 * age * age;
+        ctx.globalAlpha = clamp(Math.min(1, (1 - u) * 2.2), 0, 1); ctx.fillStyle = fxColor(i, b.sd);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(age * (3 + r3 * 8) + i); ctx.scale(1, Math.abs(Math.cos(age * 6 + i)) * 0.8 + 0.2);
+        ctx.fillRect(-sz, -sz * 0.55, sz * 2, sz * 1.1); ctx.restore();
+      } else if (style === "sparkles") {
+        const e = easeOutCubic(u);
+        px = Math.cos(ang) * sp * 0.9 * e; py = Math.sin(ang) * sp * 0.9 * e + g * 0.3 * age * age;
+        const tw = 0.5 + 0.5 * Math.sin(age * 18 + i * 2);
+        ctx.globalAlpha = clamp((1 - u) * (0.4 + 0.6 * tw), 0, 1); ctx.fillStyle = fxColor(i, b.sd);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(age * 2 + i); ctx.beginPath();
+        const rr1 = sz * 1.9 * (0.5 + tw * 0.7);
+        for (let q = 0; q < 4; q++) { const aa = q * Math.PI / 2; ctx.lineTo(Math.cos(aa) * rr1, Math.sin(aa) * rr1); ctx.lineTo(Math.cos(aa + Math.PI / 4) * rr1 * 0.22, Math.sin(aa + Math.PI / 4) * rr1 * 0.22); }
+        ctx.closePath(); ctx.fill(); ctx.restore();
+      } else { // hearts
+        const e = easeOutCubic(u);
+        px = Math.cos(-Math.PI / 2 + (r1 - 0.5) * 1.8) * sp * 0.55 * e + Math.sin(age * 3 + i) * sz * 0.8; py = -sp * (0.6 + r2) * 0.9 * e - g * 0.1 * age;
+        ctx.globalAlpha = clamp(Math.min(1, (1 - u) * 2), 0, 1); ctx.fillStyle = fxColor(i, b.sd);
+        const hs = sz * 1.3 * (0.4 + 0.6 * Math.min(1, age * 5));
+        ctx.save(); ctx.translate(px, py); ctx.rotate(Math.sin(age * 4 + i) * 0.4); ctx.scale(hs / 30, hs / 30);
+        ctx.beginPath(); ctx.moveTo(0, 14); ctx.bezierCurveTo(-26, -2, -13, -21, 0, -8); ctx.bezierCurveTo(13, -21, 26, -2, 0, 14); ctx.fill(); ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  let kickT = 0;
+  function drawBursts(ctx, t, target) {
+    if (!FX.on) return;
+    if (t < fxLast - 0.05) { bursts.length = 0; lastSpawn = -99; }
+    fxLast = t;
+    if (cfg.forceBeat != null) {
+      if (!bursts.length) { spawn(t - FX.life * 0.32, 1); }
+    } else if (target * FX.sens > 0.6 && t - lastSpawn >= FX.cool) { lastSpawn = t; spawn(t, target * FX.sens); }
+    for (let i = bursts.length - 1; i >= 0; i--) if (t - bursts[i].t0 > FX.life) bursts.splice(i, 1);
+    for (const b of bursts) drawBurst(ctx, b, t);
+  }
+
+  /* ----- أشعة الضوء + تعتيم الحواف ----- */
+  function drawRays(ctx, t, bt) {
+    const n = RY.count, cx = RY.x / 100 * w, cy = RY.y / 100 * h, len = RY.length / 100 * Math.hypot(w, h);
+    const ang = (RY.width * Math.PI / 180), al = clamp(RY.opacity / 100 * (1 + RY.pulse / 100 * bt * 1.4), 0, 1);
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.translate(cx, cy); ctx.rotate(t * RY.speed * Math.PI / 180);
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, len);
+    gr.addColorStop(0, RY.rainbow ? "#ffffff" : RY.c1); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.globalAlpha = al * 0.55;
+    for (let i = 0; i < n; i++) {
+      const a0 = i * Math.PI * 2 / n;
+      if (RY.rainbow) { ctx.fillStyle = (() => { const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, len); g2.addColorStop(0, "hsl(" + Math.round(i / n * 330) + ",95%,70%)"); g2.addColorStop(1, "rgba(0,0,0,0)"); return g2; })(); }
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.arc(0, 0, len, a0 - ang / 2, a0 + ang / 2); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawVignette(ctx, bt) {
+    const amt = clamp(VG.amount / 100 * (1 + VG.pulse / 100 * bt * 0.8), 0, 1);
+    const cx = w / 2, cy = h / 2, rOut = Math.hypot(cx, cy);
+    const inner = rOut * clamp(VG.size / 100, 0.05, 0.98) * 0.9;
+    const gr = ctx.createRadialGradient(cx, cy, inner, cx, cy, rOut);
+    gr.addColorStop(0, "rgba(0,0,0,0)");
+    ctx.save(); ctx.globalAlpha = amt;
+    const col = VG.color;
+    gr.addColorStop(1, col);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+  }
+
   return {
+    prepare,
     // clock اختياري: { pos, dur } لتجاوز الزمن المعروض في شريط التقدم (للمعاينة)
     draw(ctx, t, feat, clock) {
       const b01 = feat.bass / 255;
@@ -1499,6 +1893,12 @@ function createRenderer(cfg, w, h, bitmap, lines, env) {
       const bt = clamp((cfg.forceBeat != null ? cfg.forceBeat : beat) * B.sens, 0, 1.6);
 
       drawBackground(ctx, t, bt);
+      if (RY.on) drawRays(ctx, t, bt);
+      if (VG.on) drawVignette(ctx, bt);
+      if (PT.on && PT.layer === "back") drawParticles(ctx, t, bt, feat);
+      drawOverlay(ctx, t, bt);
+      if (PT.on && PT.layer === "front") drawParticles(ctx, t, bt, feat);
+      if (FX.on) drawBursts(ctx, t, clamp(b01 - slow, 0, 1) * 4.5);
       if (V.on) drawViz(ctx, feat);
       if (P.on) drawProgress(ctx, clock ? clock.pos : t, clock ? clock.dur : cfg.dur, bt);
       if (L.on) drawLyrics(ctx, t, bt);
@@ -1516,6 +1916,11 @@ const SVG = {
   image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/>',
   timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
   eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  gallery: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M19 8v8M22 10v4"/><circle cx="7" cy="11" r="1.4"/><path d="M16 15l-4-4-6 6"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 17v4M17 19h4"/>',
+  burst: '<path d="M12 2v5M12 17v5M2 12h5M17 12h5M5 5l3.5 3.5M15.5 15.5L19 19M19 5l-3.5 3.5M8.5 15.5L5 19"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
   link: '<path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3a4 4 0 005.6 5.6l1-1"/>'
 };
 const icon = n => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + SVG[n] + "</svg>";
@@ -1539,13 +1944,106 @@ const X3 = [["يسار", 15], ["وسط", 50], ["يمين", 85]];
 
 const SCHEMA = [
   { id: "sec-video", title: "الفيديو والخلفية", icon: "film", open: true, items: [
-    { t: "file", id: "a2vImg", label: "صورة الخلفية (اختياري)", accept: "image/*" },
+    { t: "file", id: "a2vImg", label: "صور الخلفية (صورة أو أكثر — اختياري)", accept: "image/*", multiple: true },
+    { t: "note", id: "a2vImgInfo", text: "لم تُختر صور." },
     { t: "color", id: "a2vBg", label: "لون الخلفية", def: "#000000" },
     { t: "select", id: "a2vFit", label: "ملاءمة الصورة", def: "cover", opts: [["cover", "ملء الإطار"], ["contain", "كاملة مع حواف"]] },
     { t: "range", id: "a2vDim", label: "تعتيم الصورة", def: 25, min: 0, max: 85, step: 1, unit: "%" },
     { t: "select", id: "a2vQuality", label: "دقة الفيديو", def: "1280,720", opts: [["640,360", "360p — الأخف"], ["854,480", "480p"], ["1280,720", "720p"], ["1920,1080", "1080p — الأثقل"]] },
     { t: "select", id: "a2vFps", label: "إطارات في الثانية", def: "15", opts: [["10", "10"], ["15", "15"], ["24", "24"], ["30", "30 — الأنعم"]] },
-    { t: "note", text: "عند عدم تفعيل أي مؤثر أو كلمات أو شريط يُنشأ فيديو ثابت بإطار واحد في الثانية: الأسرع والأصغر حجماً." }
+    { t: "note", text: "عند عدم تفعيل أي مؤثر أو كلمات أو شريط وبصورة واحدة فقط يُنشأ فيديو ثابت بإطار واحد في الثانية: الأسرع والأصغر حجماً." }
+  ] },
+  { id: "sec-gal", title: "عرض الصور والانتقالات", icon: "gallery", items: [
+    { t: "range", id: "galEach", label: "مدة عرض كل صورة", def: 5, min: 1, max: 60, step: 0.5, unit: "ث" },
+    { t: "select", id: "galTrans", label: "نوع الانتقال", def: "fade", opts: TRANS_OPTS },
+    { t: "range", id: "galTransDur", label: "مدة الانتقال", def: 1, min: 0.2, max: 3, step: 0.1, unit: "ث" },
+    { t: "range", id: "galKB", label: "حركة تقريب بطيئة (Ken Burns)", def: 0, min: 0, max: 25, step: 1, unit: "%" },
+    { t: "check", id: "galShuffle", label: "ترتيب عشوائي للصور", def: false },
+    { t: "check", id: "galSync", label: "تغيير الصورة عند بداية كل سطر كلمات", def: false },
+    { t: "note", text: "تُعرض الصور بالتتابع وتتكرر بعد آخرها. «عشوائي» يختار انتقالاً مختلفاً لكل صورة. تُحمَّل الصور واحدة بواحدة فلا تثقل الذاكرة حتى مع عشرات الصور." }
+  ] },
+  { id: "sec-ov", title: "صورة فوق الصورة (طبقة علوية)", icon: "layers", master: "ovOn", items: [
+    { t: "switch", id: "ovOn", label: "تفعيل الصورة العلوية", def: false },
+    { t: "file", id: "ovImg", label: "صور الطبقة العلوية (صورة أو أكثر)", accept: "image/*", multiple: true },
+    { t: "note", id: "ovImgInfo", text: "لم تُختر صور." },
+    { t: "select", id: "ovShape", label: "الشكل", def: "rounded", opts: [["rect", "مستطيل"], ["rounded", "مستطيل مدوّر"], ["circle", "دائرة"]] },
+    { t: "select", id: "ovAspect", label: "النسبة (غير الدائرة)", def: "1", opts: [["1", "1:1"], ["1.3333", "4:3"], ["1.7778", "16:9"], ["0.75", "3:4"], ["0.5625", "9:16"]] },
+    { t: "select", id: "ovFit", label: "ملاءمة الصورة", def: "cover", opts: [["cover", "ملء الإطار"], ["contain", "كاملة"]] },
+    { t: "range", id: "ovSize", label: "الحجم (نسبة من ارتفاع الفيديو)", def: 50, min: 10, max: 100, step: 1, unit: "%" },
+    { t: "range", id: "ovX", label: "الموضع الأفقي", def: 50, min: 0, max: 100, step: 1, unit: "%", presets: X3 },
+    { t: "range", id: "ovY", label: "الموضع الرأسي", def: 42, min: 0, max: 100, step: 1, unit: "%", presets: Y3 },
+    { t: "range", id: "ovRot", label: "زاوية الميلان", def: 0, min: -180, max: 180, step: 1, unit: "°" },
+    { t: "range", id: "ovSpin", label: "دوران مستمر (درجة/ثانية)", def: 0, min: -180, max: 180, step: 1 },
+    { t: "range", id: "ovBeat", label: "نبض الحجم مع الإيقاع", def: 6, min: 0, max: 40, step: 1, unit: "%" },
+    { t: "range", id: "ovOpacity", label: "الشفافية", def: 100, min: 10, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "ovBorder", label: "سُمك الإطار", def: 3, min: 0, max: 20, step: 0.5 },
+    { t: "color", id: "ovBorderColor", label: "لون الإطار / التوهج", def: "#ffffff" },
+    { t: "range", id: "ovGlow", label: "توهج ينبض مع الإيقاع", def: 0, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "check", id: "ovShadow", label: "ظل خلف الصورة", def: true },
+    { t: "check", id: "ovHole", label: "ثقب في المنتصف (شكل أسطوانة)", def: false },
+    { t: "range", id: "ovEach", label: "مدة عرض كل صورة", def: 4, min: 1, max: 60, step: 0.5, unit: "ث" },
+    { t: "select", id: "ovTrans", label: "نوع الانتقال", def: "slideL", opts: TRANS_OPTS },
+    { t: "range", id: "ovTransDur", label: "مدة الانتقال", def: 0.8, min: 0.2, max: 3, step: 0.1, unit: "ث" },
+    { t: "check", id: "ovShuffle", label: "ترتيب عشوائي", def: false }
+  ] },
+  { id: "sec-pt", title: "جسيمات الخلفية (نجوم · ريش · غبار …)", icon: "spark", master: "ptOn", items: [
+    { t: "switch", id: "ptOn", label: "تفعيل طبقة الجسيمات", def: false },
+    { t: "select", id: "ptType", label: "النوع", def: "stars", opts: [["stars", "نجوم لامعة ✦"], ["star5", "نجوم خماسية ★"], ["dust", "غبار متوهج"], ["snow", "ثلج"], ["rain", "مطر"], ["bubbles", "فقاعات"], ["fireflies", "يراعات"], ["embers", "جمر متصاعد"], ["feathers", "ريش"], ["petals", "بتلات"], ["hearts", "قلوب"], ["notes", "نوتات موسيقية ♪"]] },
+    { t: "range", id: "ptCount", label: "العدد", def: 90, min: 5, max: 400, step: 5 },
+    { t: "range", id: "ptSize", label: "الحجم (نسبة من ارتفاع الفيديو)", def: 1.6, min: 0.3, max: 10, step: 0.1, unit: "%" },
+    { t: "range", id: "ptSizeVar", label: "تفاوت الأحجام", def: 55, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "ptSpeed", label: "السرعة", def: 3, min: 0, max: 100, step: 1 },
+    { t: "range", id: "ptAngle", label: "اتجاه الحركة (90° لأسفل)", def: 90, min: -180, max: 180, step: 1, unit: "°", presets: [["↓", 90], ["↑", -90], ["→", 0], ["←", 180], ["↘", 45], ["↙", 135]] },
+    { t: "range", id: "ptSway", label: "التمايل الجانبي", def: 15, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "ptDepth", label: "العمق (تفاوت السرعة والحجم)", def: 60, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "select", id: "ptMode", label: "الألوان", def: "gradient", opts: [["gradient", "تدرج اللونين"], ["rainbow", "قوس قزح"], ["white", "أبيض"]] },
+    { t: "color", id: "ptC1", label: "اللون الأول", def: "#ffffff" },
+    { t: "color", id: "ptC2", label: "اللون الثاني", def: "#9bd1ff" },
+    { t: "range", id: "ptOpacity", label: "الشفافية", def: 85, min: 10, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "ptTwinkle", label: "التلألؤ", def: 60, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "ptReact", label: "تسارع الحركة مع قوة الموسيقى", def: 100, min: 0, max: 400, step: 10, unit: "%" },
+    { t: "range", id: "ptPulse", label: "نبض الحجم مع الطبل", def: 30, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "check", id: "ptGlow", label: "توهج (إضاءة متراكبة)", def: true },
+    { t: "select", id: "ptLayer", label: "موضع الطبقة", def: "back", opts: [["back", "خلف الصورة العلوية"], ["front", "أمام الصورة العلوية"]] },
+    { t: "note", text: "عند تغيير النوع تُضبط له قيم مقترحة (عدد، حجم، سرعة، اتجاه) ثم تعدّلها بحرية." }
+  ] },
+  { id: "sec-fx", title: "انفجارات وتموّجات على الطبل", icon: "burst", master: "fxOn", items: [
+    { t: "switch", id: "fxOn", label: "تفعيل المؤثرات اللحظية", def: false },
+    { t: "select", id: "fxStyle", label: "الشكل", def: "fireworks", opts: [["fireworks", "ألعاب نارية"], ["confetti", "قصاصات ملونة"], ["sparkles", "بريق متناثر"], ["hearts", "قلوب صاعدة"], ["ripples", "موجات دائرية"]] },
+    { t: "range", id: "fxCount", label: "عدد القطع في كل انفجار", def: 36, min: 6, max: 120, step: 2 },
+    { t: "range", id: "fxSize", label: "حجم القطعة", def: 1.1, min: 0.3, max: 5, step: 0.1, unit: "%" },
+    { t: "range", id: "fxSpread", label: "مدى الانتشار", def: 30, min: 5, max: 80, step: 1, unit: "%" },
+    { t: "range", id: "fxLife", label: "مدة بقاء الانفجار", def: 1.6, min: 0.5, max: 5, step: 0.1, unit: "ث" },
+    { t: "range", id: "fxGravity", label: "الجاذبية", def: 40, min: -100, max: 150, step: 5, unit: "%" },
+    { t: "range", id: "fxSens", label: "حساسية الطبل", def: 100, min: 20, max: 250, step: 5, unit: "%" },
+    { t: "range", id: "fxCool", label: "أقل فاصل بين انفجارين", def: 0.6, min: 0.1, max: 3, step: 0.05, unit: "ث" },
+    { t: "select", id: "fxPos", label: "مكان الظهور", def: "random", opts: [["random", "عشوائي"], ["custom", "نقطة محددة"]] },
+    { t: "range", id: "fxX", label: "الموضع الأفقي (للنقطة المحددة)", def: 50, min: 0, max: 100, step: 1, unit: "%", presets: X3 },
+    { t: "range", id: "fxY", label: "الموضع الرأسي (للنقطة المحددة)", def: 40, min: 0, max: 100, step: 1, unit: "%", presets: Y3 },
+    { t: "color", id: "fxC1", label: "اللون الأول", def: "#ffd23f" },
+    { t: "color", id: "fxC2", label: "اللون الثاني", def: "#ff2d95" },
+    { t: "check", id: "fxRainbow", label: "ألوان قوس قزح", def: false },
+    { t: "note", text: "يظهر انفجار جديد مع كل ضربة طبل قوية. زد الحساسية أو قلّل الفاصل لعدد أكبر." }
+  ] },
+  { id: "sec-ray", title: "أشعة الضوء الدوّارة", icon: "sun", master: "rayOn", items: [
+    { t: "switch", id: "rayOn", label: "تفعيل الأشعة", def: false },
+    { t: "range", id: "rayCount", label: "عدد الأشعة", def: 8, min: 2, max: 24, step: 1 },
+    { t: "range", id: "rayWidth", label: "عرض الشعاع", def: 9, min: 1, max: 40, step: 1, unit: "°" },
+    { t: "range", id: "raySpeed", label: "سرعة الدوران (درجة/ثانية)", def: 12, min: -90, max: 90, step: 1 },
+    { t: "range", id: "rayLength", label: "الطول", def: 75, min: 20, max: 150, step: 5, unit: "%" },
+    { t: "range", id: "rayOpacity", label: "الشدة", def: 35, min: 5, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "rayPulse", label: "نبض الشدة مع الطبل", def: 80, min: 0, max: 200, step: 5, unit: "%" },
+    { t: "range", id: "rayX", label: "نقطة الانطلاق أفقياً", def: 50, min: 0, max: 100, step: 1, unit: "%", presets: X3 },
+    { t: "range", id: "rayY", label: "نقطة الانطلاق رأسياً", def: 40, min: -20, max: 120, step: 1, unit: "%", presets: Y3 },
+    { t: "color", id: "rayC1", label: "اللون", def: "#ffe9a8" },
+    { t: "check", id: "rayRainbow", label: "ألوان قوس قزح", def: false }
+  ] },
+  { id: "sec-vg", title: "تعتيم الحواف (فينييت)", icon: "eye", master: "vgOn", items: [
+    { t: "switch", id: "vgOn", label: "تفعيل تعتيم الحواف", def: false },
+    { t: "range", id: "vgAmount", label: "الشدة", def: 60, min: 5, max: 100, step: 5, unit: "%" },
+    { t: "range", id: "vgSize", label: "حجم المنطقة المضيئة", def: 55, min: 10, max: 95, step: 5, unit: "%" },
+    { t: "range", id: "vgPulse", label: "نبض مع الطبل", def: 0, min: 0, max: 100, step: 5, unit: "%" },
+    { t: "color", id: "vgColor", label: "اللون", def: "#000000" }
   ] },
   { id: "sec-lyr", title: "الكلمات / الترجمة", icon: "text", master: "lyrOn", items: [
     { t: "switch", id: "lyrOn", label: "تفعيل عرض الكلمات", def: false },
@@ -1660,12 +2158,12 @@ function setVal(id, v) {
 function fire(id) { const c = CONTROLS[id]; if (c) c.el.dispatchEvent(new Event(c.t === "select" ? "change" : "input", { bubbles: true })); }
 
 function buildField(f) {
-  if (f.t === "note") return mk("p", { class: "note" }, f.text);
+  if (f.t === "note") return mk("p", { class: "note", id: f.id }, f.text);
   if (f.t === "action") {
     return mk("button", { class: "btn wide", type: "button", id: f.id, html: icon(f.ico) + "<span>" + f.label + "</span>" });
   }
   if (f.t === "file") {
-    const el = mk("input", { type: "file", id: f.id, accept: f.accept });
+    const el = mk("input", { type: "file", id: f.id, accept: f.accept, multiple: f.multiple });
     return mk("div", { class: "fld wide" }, mk("label", { class: "fl", for: f.id }, f.label), el);
   }
   if (f.t === "switch") {
@@ -1773,6 +2271,9 @@ THEMES.forEach(t => {
     type: "button", class: "theme", title: t.n, onclick: () => {
       setVal("vizC1", t.c1); setVal("vizC2", t.c2); setVal("vizRainbow", !!t.rainbow);
       setVal("progC1", t.c1); setVal("progC2", t.c2); setVal("lyrHi", t.hi);
+      setVal("fxC1", t.c1); setVal("fxC2", t.c2); setVal("fxRainbow", !!t.rainbow);
+      setVal("ptC1", t.c1); setVal("ptC2", t.c2); setVal("ptMode", t.rainbow ? "rainbow" : "gradient");
+      setVal("rayC1", t.hi); setVal("rayRainbow", !!t.rainbow); setVal("ovBorderColor", t.c1);
       ["vizC1", "vizRainbow", "progC1", "lyrHi"].forEach(fire);
     }
   }, mk("i", { style: "background:" + grad }), mk("span", {}, t.n)));
@@ -1796,7 +2297,26 @@ $("alignViz").addEventListener("click", () => {
   setVal("progFollow", true);
   updateBadges(); fire("vizY");
 });
-$("settings").addEventListener("change", e => { if (e.target.id === "lyrOn" || e.target.id === "vizOn" || e.target.id === "beatOn" || e.target.id === "progOn") updateBadges(); });
+const MASTERS = SCHEMA.filter(x => x.master).map(x => x.master);
+$("settings").addEventListener("change", e => { if (MASTERS.includes(e.target.id)) updateBadges(); });
+const PT_DEFAULTS = {
+  stars: { ptCount: 90, ptSize: 1.6, ptSpeed: 3, ptAngle: 90, ptSway: 15, ptTwinkle: 70, ptGlow: true },
+  star5: { ptCount: 60, ptSize: 1.8, ptSpeed: 4, ptAngle: 90, ptSway: 20, ptTwinkle: 60, ptGlow: true },
+  dust: { ptCount: 140, ptSize: 1.4, ptSpeed: 3, ptAngle: -60, ptSway: 50, ptTwinkle: 40, ptGlow: true },
+  snow: { ptCount: 120, ptSize: 1.3, ptSpeed: 9, ptAngle: 90, ptSway: 55, ptTwinkle: 0, ptGlow: false },
+  rain: { ptCount: 140, ptSize: 1.6, ptSpeed: 60, ptAngle: 100, ptSway: 0, ptTwinkle: 0, ptGlow: false },
+  bubbles: { ptCount: 40, ptSize: 3.5, ptSpeed: 8, ptAngle: -90, ptSway: 60, ptTwinkle: 0, ptGlow: false },
+  fireflies: { ptCount: 45, ptSize: 2.6, ptSpeed: 2, ptAngle: -90, ptSway: 30, ptTwinkle: 90, ptGlow: true },
+  embers: { ptCount: 70, ptSize: 1.5, ptSpeed: 14, ptAngle: -90, ptSway: 45, ptTwinkle: 50, ptGlow: true },
+  feathers: { ptCount: 22, ptSize: 4.5, ptSpeed: 6, ptAngle: 90, ptSway: 70, ptTwinkle: 0, ptGlow: false },
+  petals: { ptCount: 30, ptSize: 3, ptSpeed: 7, ptAngle: 80, ptSway: 70, ptTwinkle: 0, ptGlow: false },
+  hearts: { ptCount: 28, ptSize: 3.2, ptSpeed: 8, ptAngle: -90, ptSway: 50, ptTwinkle: 0, ptGlow: false },
+  notes: { ptCount: 22, ptSize: 4, ptSpeed: 8, ptAngle: -90, ptSway: 55, ptTwinkle: 0, ptGlow: false }
+};
+CONTROLS.ptType.el.addEventListener("change", () => {
+  const d = PT_DEFAULTS[getVal("ptType")];
+  if (d) Object.keys(d).forEach(k => setVal(k, d[k]));
+});
 
 /* ---------- قراءة الإعدادات ---------- */
 function readCfg() {
@@ -1816,6 +2336,27 @@ function readCfg() {
       x: g("vizX"), y: g("vizY"), w: g("vizW"), h: g("vizH"), rot: g("vizRot"),
       thick: g("vizThick"), sens: g("vizSens") / 100, smooth: g("vizSmooth"), opacity: g("vizOpacity")
     },
+    gal: { each: g("galEach"), trans: g("galTransDur"), kind: g("galTrans"), kb: g("galKB"), shuffle: g("galShuffle"), sync: g("galSync") },
+    ov: {
+      on: g("ovOn"), shape: g("ovShape"), aspect: parseFloat(g("ovAspect")), fit: g("ovFit"), size: g("ovSize"), x: g("ovX"), y: g("ovY"),
+      rot: g("ovRot"), spin: g("ovSpin"), beat: g("ovBeat"), opacity: g("ovOpacity"), border: g("ovBorder"), borderColor: g("ovBorderColor"),
+      glow: g("ovGlow"), shadow: g("ovShadow"), hole: g("ovHole"), each: g("ovEach"), kind: g("ovTrans"), trans: g("ovTransDur"), shuffle: g("ovShuffle")
+    },
+    pt: {
+      on: g("ptOn"), type: g("ptType"), count: Math.round(g("ptCount")), size: g("ptSize"), sizeVar: g("ptSizeVar"), speed: g("ptSpeed"),
+      angle: g("ptAngle"), sway: g("ptSway"), depth: g("ptDepth"), mode: g("ptMode"), c1: g("ptC1"), c2: g("ptC2"), opacity: g("ptOpacity"),
+      twinkle: g("ptTwinkle"), react: g("ptReact"), pulse: g("ptPulse"), glow: g("ptGlow"), layer: g("ptLayer")
+    },
+    fx: {
+      on: g("fxOn"), style: g("fxStyle"), count: Math.round(g("fxCount")), size: g("fxSize"), spread: g("fxSpread"), life: g("fxLife"),
+      gravity: g("fxGravity"), sens: g("fxSens") / 100, cool: g("fxCool"), pos: g("fxPos"), x: g("fxX"), y: g("fxY"),
+      c1: g("fxC1"), c2: g("fxC2"), rainbow: g("fxRainbow")
+    },
+    ray: {
+      on: g("rayOn"), count: Math.round(g("rayCount")), width: g("rayWidth"), speed: g("raySpeed"), length: g("rayLength"),
+      opacity: g("rayOpacity"), pulse: g("rayPulse"), x: g("rayX"), y: g("rayY"), c1: g("rayC1"), rainbow: g("rayRainbow")
+    },
+    vg: { on: g("vgOn"), amount: g("vgAmount"), size: g("vgSize"), pulse: g("vgPulse"), color: g("vgColor") },
     beat: {
       on: g("beatOn"), zoom: g("beatZoom"), shake: g("beatShake"), flash: g("beatFlash"), sway: g("beatSway"),
       sens: g("beatSens") / 100, decay: g("beatDecay")
@@ -1829,14 +2370,32 @@ function readCfg() {
 }
 
 /* ---------- الصورة + الكلمات (ملفات) ---------- */
-let imgFile = null, prevBitmap = null;
-$("a2vImg").addEventListener("change", async () => {
-  imgFile = $("a2vImg").files[0] || null;
-  if (prevBitmap && prevBitmap.close) prevBitmap.close();
-  prevBitmap = null;
-  if (imgFile) { try { prevBitmap = await createImageBitmap(imgFile); } catch (e) { console.warn(e); } }
-  schedulePreview();
-});
+let imgFiles = [], ovFiles = [];
+const pvBanks = { bg: new ImageBank([], 832), ov: new ImageBank([], 832) };
+function bindImages(inputId, infoId, bankKey, setFiles) {
+  $(inputId).addEventListener("change", () => {
+    const fl = [...$(inputId).files].filter(f => !f.type || f.type.startsWith("image/"));
+    setFiles(fl);
+    pvBanks[bankKey].closeAll();
+    pvBanks[bankKey] = new ImageBank(fl, 832);
+    $(infoId).textContent = fl.length ? (fl.length === 1 ? "صورة واحدة: " + fl[0].name : "تم اختيار " + fl.length + " صور — تُعرض بترتيب الاختيار") : "لم تُختر صور.";
+    schedulePreview();
+  });
+}
+bindImages("a2vImg", "a2vImgInfo", "bg", f => { imgFiles = f; });
+bindImages("ovImg", "ovImgInfo", "ov", f => { ovFiles = f; });
+
+// هل يلزم رسم ديناميكي؟ وهل يلزم تحليل الصوت؟
+function usesOv(c) { return c.ov.on && ovFiles.length > 0; }
+function isDynamic(c) {
+  return c.lyr.on || c.viz.on || c.beat.on || c.prog.on || c.pt.on || c.fx.on || c.ray.on || c.vg.on || usesOv(c) ||
+    imgFiles.length > 1 || (imgFiles.length === 1 && c.gal.kb > 0);
+}
+function needsAnalysis(c) {
+  return c.viz.on || c.beat.on || (c.prog.on && c.prog.style === "wave") || c.fx.on ||
+    (c.pt.on && (c.pt.react > 0 || c.pt.pulse > 0)) || (c.ray.on && c.ray.pulse > 0) || (c.vg.on && c.vg.pulse > 0) ||
+    (usesOv(c) && (c.ov.beat > 0 || c.ov.glow > 0));
+}
 $("lyrFile").addEventListener("change", async () => {
   const f = $("lyrFile").files[0];
   if (!f) return;
@@ -1906,7 +2465,14 @@ async function buildPreview() {
       demoDur = clamp(lines[Math.min(lines.length - 1, 3)].end - demoStart + 1.2, 6, 20);
     }
   }
-  PV.state = { cfg, lines, demoStart, demoDur, renderer: createRenderer(cfg, 640, 360, prevBitmap, lines, null) };
+  // ضغط المدد في المعاينة لتظهر الانتقالات سريعاً
+  const multi = Math.max(imgFiles.length, usesOv(cfg) ? ovFiles.length : 0);
+  cfg.gal.sync = false;
+  cfg.gal.each = Math.min(cfg.gal.each, 3); cfg.gal.trans = Math.min(cfg.gal.trans, 0.9, cfg.gal.each * 0.5);
+  cfg.ov.each = Math.min(cfg.ov.each, 3); cfg.ov.trans = Math.min(cfg.ov.trans, 0.9, cfg.ov.each * 0.5);
+  if (!lines && multi > 1) demoDur = clamp(Math.max(cfg.gal.each, cfg.ov.each) * Math.min(multi, 4), 6, 14);
+  const banks = { bg: pvBanks.bg, ov: usesOv(cfg) ? pvBanks.ov : null };
+  PV.state = { cfg, lines, demoStart, demoDur, banks, renderer: createRenderer(cfg, 640, 360, banks, lines, null) };
   cfg.forceBeat = PV.playing ? null : 0.6;
   if (!PV.playing) paintStatic();
 }
@@ -1914,6 +2480,10 @@ async function buildPreview() {
 function staticTime() {
   const S = PV.state;
   let t = S.demoStart + S.demoDur * 0.4;
+  if (!S.lines && (imgFiles.length > 1 || (usesOv(S.cfg) && ovFiles.length > 1))) {
+    const e = imgFiles.length > 1 ? S.cfg.gal : S.cfg.ov;
+    t = e.each + e.trans * 0.5;
+  }
   if (S.lines && S.lines.length) {
     const L = S.lines[0];
     t = L.t + (L.fillEnd - L.t) * 0.55;
@@ -1925,9 +2495,11 @@ function staticTime() {
 function drawAt(t, animated) {
   const S = PV.state; if (!S) return;
   const p = clamp((t - S.demoStart) / S.demoDur, 0, 1);
+  const pr = S.renderer.prepare(t);
+  if (pr) pr.then(() => { if (PV.state === S && !PV.playing) { drawAt(staticTime(), false); } });
   S.renderer.draw(PV.ctx, t, synth(t), { pos: p * DEMO_TOTAL, dur: DEMO_TOTAL });
   const c = S.cfg;
-  if (!c.lyr.on && !c.viz.on && !c.prog.on && !c.beat.on && !prevBitmap) {
+  if (!isDynamic(c) && !imgFiles.length) {
     const x = PV.ctx;
     x.save(); x.fillStyle = "rgba(255,255,255,0.55)"; x.font = '600 22px "Segoe UI", Tahoma, Arial, sans-serif';
     x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl";
@@ -1952,7 +2524,7 @@ function loop(ts) {
   PV.lastDraw = ts;
   const S = PV.state; if (!S) return;
   const tt = S.demoStart + (((ts - PV.t0) / 1000) % S.demoDur);
-  if (tt < PV.lastT) S.renderer = createRenderer(S.cfg, 640, 360, prevBitmap, S.lines, null);
+  if (tt < PV.lastT) S.renderer = createRenderer(S.cfg, 640, 360, S.banks, S.lines, null);
   PV.lastT = tt;
   drawAt(tt, true);
 }
@@ -2023,7 +2595,7 @@ $("pvFClose").addEventListener("click", () => { PV.closed = true; updateFloat();
 
 applyFloatSize();
 schedulePreview();
-if (location.hash === "#debug") window.__avc = { drawAt, PV, setVal, fire, getVal, readCfg };
+if (location.hash === "#debug") window.__avc = { drawAt, PV, setVal, fire, getVal, readCfg, pvBanks, buildPreview, staticTime, createRenderer, ImageBank, prepareLyrics, parseLyrics };
 
 /* ======================================================
    الإخراج: على القرص (OPFS) للملفات الكبيرة، وإلا في الذاكرة
@@ -2116,6 +2688,7 @@ async function writeDynamicVideo(muxer, vcfg, totalFrames, renderer, an, fps, on
   const kf = Math.max(1, Math.round(fps * 2));
   for (let i = 0; i < totalFrames; i++) {
     if (errRef.err) throw errRef.err;
+    { const pr = renderer.prepare(i / fps); if (pr) await pr; }
     renderer.draw(ctx, i / fps, an ? an.get(i) : zero);
     const vf = new VideoFrame(cv, { timestamp: Math.round(i * 1e6 / fps), duration: durUs });
     enc.encode(vf, { keyFrame: i % kf === 0 });
@@ -2139,8 +2712,8 @@ async function writeDynamicVideo(muxer, vcfg, totalFrames, renderer, an, fps, on
 wire("a2v", async (file, { st, bar, dl, errRef }) => {
   const cfg = readCfg();
   const { w, h, fps } = cfg;
-  const dyn = cfg.lyr.on || cfg.viz.on || cfg.beat.on || cfg.prog.on;
-  const needAnalysis = cfg.viz.on || cfg.beat.on || (cfg.prog.on && cfg.prog.style === "wave");
+  const dyn = isDynamic(cfg);
+  const needAnalysis = needsAnalysis(cfg);
 
   let parsed = null;
   if (cfg.lyr.on) {
@@ -2151,10 +2724,14 @@ wire("a2v", async (file, { st, bar, dl, errRef }) => {
   st.textContent = "جاري فتح الملف الصوتي...";
   const src = await openSource(file, null, null);
 
+  const maxDim = Math.round(Math.max(w, h) * 1.25);
+  const banks = { bg: new ImageBank(imgFiles, maxDim), ov: usesOv(cfg) ? new ImageBank(ovFiles, maxDim) : null };
   let bitmap = null;
-  if (imgFile) {
-    try { bitmap = await createImageBitmap(imgFile); }
-    catch (e) { throw new Error("تعذر قراءة الصورة. جرّب صورة JPG أو PNG."); }
+  if (imgFiles.length) {
+    st.textContent = "جاري تجهيز الصور...";
+    await banks.bg.ensure([0]);
+    bitmap = banks.bg.get(0);
+    if (!bitmap) throw new Error("تعذر قراءة الصورة. جرّب صورة JPG أو PNG.");
   }
   if (cfg.lyr.on || cfg.prog.on) { st.textContent = "جاري تحميل الخط..."; await ensureFont(cfg.lyr.font); }
 
@@ -2188,20 +2765,21 @@ wire("a2v", async (file, { st, bar, dl, errRef }) => {
       const lines = parsed ? prepareLyrics(parsed, dur, cfg.lyr.offset) : null;
       cfg.dur = dur;
       const env = (an && cfg.prog.on && cfg.prog.style === "wave") ? computeEnv(an, totalFrames, 160) : null;
-      const renderer = createRenderer(cfg, w, h, bitmap, lines, env);
+      const renderer = createRenderer(cfg, w, h, banks, lines, env);
       st.textContent = "جاري رسم الإطارات...";
       await writeDynamicVideo(muxer, vcfg, totalFrames, renderer, an, fps, p => bar.value = audioShare + p * (97 - audioShare), errRef, st);
     } else {
       st.textContent = "جاري إنشاء الفيديو...";
       await writeStaticVideo(muxer, vcfg, dur, bitmap, cfg.bg, p => bar.value = 85 + p * 12, errRef);
     }
-    if (bitmap && bitmap.close) bitmap.close();
+    banks.bg.closeAll(); if (banks.ov) banks.ov.closeAll();
 
     st.textContent = "جاري إنهاء الملف...";
     muxer.finalize();
     const blob = await out.finish();
     showResult(dl, blob, "audio-video.mp4", "تحميل الفيديو MP4");
   } catch (e) {
+    banks.bg.closeAll(); if (banks.ov) banks.ov.closeAll();
     await out.abort();
     throw e;
   }

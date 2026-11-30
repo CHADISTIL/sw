@@ -5,9 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f1c">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>محوّل الصوت والفيديو</title>
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Nightcore Tool">
+<meta name="description" content="Nightcore Tool — حوّل الصوت إلى فيديو تفاعلي وسحب الصوت من الفيديو داخل المتصفح بلا رفع ملفات">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<title>Nightcore Tool</title>
 <style>
 :root {
   --bg:#0a0f1c; --bg2:#0e1527; --card:#121b2f; --card2:#17233b; --line:#243556; --line2:#2f4469;
@@ -126,21 +131,95 @@ progress::-webkit-progress-value { background:var(--grad); border-radius:99px; }
   .shell { padding:14px 12px 30px; }
   .actionbar { margin:16px -12px 0; padding-inline:12px; }
 }
+
+/* ===== لمسة التصميم الاحترافي (v8) ===== */
+:root { --pink:#ff2d95; --violet:#8b5cf6; --grad3:linear-gradient(120deg,#22d3ee 0%,#8b5cf6 55%,#ff2d95 100%); --glass:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 40%); }
+body { font-family:"Cairo","Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;
+  background:radial-gradient(900px 520px at 88% -8%,rgba(139,92,246,.22),transparent 62%),radial-gradient(800px 480px at 4% 6%,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 500px at 50% 110%,rgba(255,45,149,.10),transparent 60%),var(--bg);
+  background-attachment:fixed; }
+.shell { max-width:800px; }
+.top { padding:12px 14px; margin:4px 0 16px; border:1px solid var(--line); border-radius:18px; background:var(--glass),rgba(18,27,47,.7); backdrop-filter:blur(10px); }
+.logo { width:52px; height:52px; border-radius:15px; background:none; box-shadow:0 8px 26px rgba(139,92,246,.35); overflow:hidden; }
+.logo img { width:100%; height:100%; display:block; }
+.brand h1 { font-size:21px; font-weight:800; letter-spacing:.6px; direction:ltr; text-align:right; background:var(--grad3); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1.25; }
+.brand p { font-size:12px; margin-top:1px; }
+#install { background:var(--grad); color:#04121c; border:0; font-weight:700; font-family:inherit; box-shadow:0 6px 18px rgba(34,211,238,.25); }
+
+.seg { padding:5px; border-radius:15px; background:rgba(14,21,39,.8); position:sticky; top:8px; z-index:25; backdrop-filter:blur(10px); box-shadow:0 8px 24px rgba(0,0,0,.25); }
+.tab { display:flex; align-items:center; justify-content:center; gap:8px; padding:12px 8px; border-radius:11px; }
+.tab svg { opacity:.75; }
+.tab.on { background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(139,92,246,.22)); box-shadow:inset 0 0 0 1px rgba(139,92,246,.55); }
+.tab.on svg { opacity:1; color:var(--accent); }
+
+.card { background:var(--glass),var(--card); box-shadow:0 10px 30px rgba(0,0,0,.18); border-radius:16px; }
+.cardhead h3 { font-size:15px; font-weight:800; }
+.drop { padding:22px 18px; border-radius:18px; background:var(--glass),var(--card); border-width:2px; }
+.drop .di { width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(139,92,246,.25)); box-shadow:0 0 0 1px rgba(139,92,246,.4), 0 8px 22px rgba(34,211,238,.15); }
+.drop b { font-size:15.5px; }
+.drop:hover, .drop.over { box-shadow:0 0 0 4px rgba(34,211,238,.10); }
+#pv { border-radius:14px; box-shadow:0 12px 34px rgba(0,0,0,.5); }
+
+.secnav { position:sticky; top:68px; z-index:18; display:flex; gap:7px; overflow-x:auto; padding:9px 2px; margin:6px -2px; scrollbar-width:none; background:linear-gradient(180deg,var(--bg) 55%,transparent); }
+.secnav::-webkit-scrollbar { display:none; }
+.snav { flex:none; display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:99px; border:1px solid var(--line2); background:var(--card); color:var(--muted); font-size:12.5px; font-weight:600; cursor:pointer; font-family:inherit; white-space:nowrap; transition:.15s; }
+.snav svg { width:15px; height:15px; }
+.snav:hover { color:var(--text); border-color:var(--accent); }
+.snav.on { color:#fff; border-color:rgba(52,211,153,.55); background:rgba(52,211,153,.10); }
+.snav.on::after { content:""; width:7px; height:7px; border-radius:50%; background:var(--ok); box-shadow:0 0 8px var(--ok); }
+
+.grp { display:flex; align-items:center; gap:12px; margin:26px 2px 4px; font-size:12.5px; font-weight:800; color:var(--accent); letter-spacing:.3px; }
+.grp::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--line2),transparent); }
+details.sec { border-radius:16px; background:var(--glass),var(--card); scroll-margin-top:122px; transition:border-color .2s, box-shadow .2s; }
+details.sec[open] { border-color:var(--line2); box-shadow:0 12px 34px rgba(0,0,0,.25); }
+details.sec > summary { padding:15px 14px; transition:background .15s; }
+details.sec > summary:hover { background:rgba(255,255,255,.025); }
+.si { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,rgba(34,211,238,.14),rgba(139,92,246,.2)); border:1px solid rgba(139,92,246,.35); }
+.st { font-size:15px; }
+.badge.on { box-shadow:0 0 12px rgba(52,211,153,.18); }
+.fl { font-size:12.8px; }
+select, textarea, input[type=file], input[type=number] { transition:border-color .15s, box-shadow .15s; }
+select:hover, textarea:hover, input[type=number]:hover { border-color:#3d5686; }
+select:focus, textarea:focus, input[type=number]:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(34,211,238,.14); outline:0; }
+.switch { background:linear-gradient(135deg,rgba(34,211,238,.07),rgba(139,92,246,.10)); border:1px solid var(--line2); font-weight:700; }
+.switch input:checked + .track { background:var(--grad); }
+
+input[type=range] { -webkit-appearance:none; appearance:none; height:22px; cursor:pointer; }
+input[type=range]::-webkit-slider-runnable-track { height:5px; border-radius:99px; background:linear-gradient(90deg,#2a3b5e,#33466d); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; margin-top:-6.5px; border-radius:50%; background:#fff; border:3px solid var(--accent); box-shadow:0 2px 8px rgba(0,0,0,.5), 0 0 0 4px rgba(34,211,238,.12); transition:transform .12s; }
+input[type=range]:active::-webkit-slider-thumb { transform:scale(1.18); }
+input[type=range]::-moz-range-track { height:5px; border-radius:99px; background:#2a3b5e; }
+input[type=range]::-moz-range-progress { height:5px; border-radius:99px; background:var(--accent); }
+input[type=range]::-moz-range-thumb { width:13px; height:13px; border-radius:50%; background:#fff; border:3px solid var(--accent); }
+
+.primary { background:var(--grad3); background-size:140% 100%; transition:transform .15s, box-shadow .15s, background-position .4s; box-shadow:0 10px 28px rgba(139,92,246,.35); letter-spacing:.2px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+.primary:hover:not(:disabled) { transform:translateY(-1px); background-position:100% 0; box-shadow:0 14px 34px rgba(255,45,149,.3); }
+.primary:active:not(:disabled) { transform:translateY(0); }
+.btn:hover { background:#1d2c4a; }
+.actionbar { background:linear-gradient(180deg,transparent,rgba(10,15,28,.94) 30%); }
+progress::-webkit-progress-value { background:var(--grad3); }
+.theme { transition:transform .12s, border-color .15s; } .theme:hover { transform:translateY(-1px); }
+
+.foot { text-align:center; line-height:2; border-radius:16px; background:var(--glass),var(--bg2); }
+.brandfoot { display:flex; align-items:center; justify-content:center; gap:10px; margin-top:22px; color:var(--muted); font-size:12.5px; direction:ltr; }
+.brandfoot img { width:26px; height:26px; border-radius:8px; }
+.brandfoot b { background:var(--grad3); -webkit-background-clip:text; background-clip:text; color:transparent; letter-spacing:.5px; }
+@media (max-width:520px) { .seg { position:static; } .secnav { top:6px; } details.sec { scroll-margin-top:62px; } .brand h1 { font-size:19px; } .logo { width:46px; height:46px; } }
+@media (prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
 <div class="shell">
   <header class="top">
     <div class="brand">
-      <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg></div>
-      <div><h1>محوّل الصوت والفيديو</h1><p>سريع · بلا رفع ملفات · كل شيء داخل جهازك</p></div>
+      <div class="logo"><img src="icon.svg" alt="Nightcore Tool" width="52" height="52"></div>
+      <div><h1>Nightcore Tool</h1><p>صوت ↔ فيديو · مؤثرات تفاعلية · بلا رفع ملفات</p></div>
     </div>
     <button id="install">📲 تثبيت</button>
   </header>
 
   <nav class="seg" role="tablist">
-    <button class="tab on" data-t="a2v" role="tab">صوت ← فيديو</button>
-    <button class="tab" data-t="v2a" role="tab">فيديو ← صوت</button>
+    <button class="tab on" data-t="a2v" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>صوت ← فيديو</button>
+    <button class="tab" data-t="v2a" role="tab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>فيديو ← صوت</button>
   </nav>
 
   <!-- ===================== صوت إلى فيديو ===================== -->
@@ -163,6 +242,7 @@ progress::-webkit-progress-value { background:var(--grad); border-radius:99px; }
       <div class="hint">نقرة واحدة تضبط ألوان المؤثر وشريط التقدم وتلوين الكلمات معاً لتصميم متناسق.</div>
     </section>
 
+    <nav class="secnav" id="secNav" aria-label="أقسام الإعدادات"></nav>
     <div id="settings"></div>
 
     <section class="card">
@@ -215,6 +295,7 @@ progress::-webkit-progress-value { background:var(--grad); border-radius:99px; }
     🧠 الملف يُقرأ على دفعات (MP4 / M4A / MP3 / WAV)، والفيديو الطويل يُكتب على القرص لا في الذاكرة.<br>
     ⚠ صيغ أخرى (OGG / FLAC / WebM…) تُفكّ كاملة في الذاكرة، ويُرفض الملف الطويل جداً منها حمايةً من الإغلاق المفاجئ.
   </div>
+  <div class="brandfoot"><img src="icon.svg" alt=""><span><b>Nightcore Tool</b> · v8</span></div>
 </div>
 
 <!-- نافذة المعاينة المنبثقة -->
@@ -1986,7 +2067,7 @@ const SCHEMA = [
     { t: "range", id: "ovTransDur", label: "مدة الانتقال", def: 0.8, min: 0.2, max: 3, step: 0.1, unit: "ث" },
     { t: "check", id: "ovShuffle", label: "ترتيب عشوائي", def: false }
   ] },
-  { id: "sec-pt", title: "جسيمات الخلفية (نجوم · ريش · غبار …)", icon: "spark", master: "ptOn", items: [
+  { id: "sec-pt", title: "جسيمات (نجوم · ريش · غبار)", icon: "spark", master: "ptOn", items: [
     { t: "switch", id: "ptOn", label: "تفعيل طبقة الجسيمات", def: false },
     { t: "select", id: "ptType", label: "النوع", def: "stars", opts: [["stars", "نجوم لامعة ✦"], ["star5", "نجوم خماسية ★"], ["dust", "غبار متوهج"], ["snow", "ثلج"], ["rain", "مطر"], ["bubbles", "فقاعات"], ["fireflies", "يراعات"], ["embers", "جمر متصاعد"], ["feathers", "ريش"], ["petals", "بتلات"], ["hearts", "قلوب"], ["notes", "نوتات موسيقية ♪"]] },
     { t: "range", id: "ptCount", label: "العدد", def: 90, min: 5, max: 400, step: 5 },
@@ -2214,9 +2295,14 @@ function buildField(f) {
   return mk("div", { class: "fld wide" }, kids);
 }
 
+const GROUPS = { "sec-video": "الخلفية والصور", "sec-pt": "الأجواء والمؤثرات", "sec-lyr": "الكلمات", "sec-viz": "التفاعل مع الإيقاع", "sec-ui": "الواجهة" };
 function buildSettings() {
-  const root = $("settings");
+  const root = $("settings"), nav = $("secNav");
   SCHEMA.forEach(sec => {
+    if (GROUPS[sec.id]) root.append(mk("div", { class: "grp" }, GROUPS[sec.id]));
+    nav.append(mk("button", { type: "button", class: "snav", id: sec.id + "-nav", html: icon(sec.icon) + "<span>" + sec.title.replace(/\s*[\(（].*$/, "") + "</span>", onclick: () => {
+      const d = $(sec.id); d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" });
+    } }));
     const body = mk("div", { class: "grid" }, sec.items.map(buildField));
     const det = mk("details", { class: "sec", id: sec.id, open: sec.open }, mk("summary", {},
       mk("span", { class: "si", html: icon(sec.icon) }), mk("span", { class: "st" }, sec.title),
@@ -2233,6 +2319,7 @@ function updateBadges() {
     if (!sec.master) return;
     const on = getVal(sec.master), b = $(sec.id + "-b"), d = $(sec.id);
     b.textContent = on ? "مفعّل" : "متوقف"; b.classList.toggle("on", !!on); d.classList.toggle("dim", !on);
+    const nv = $(sec.id + "-nav"); if (nv) nv.classList.toggle("on", !!on);
   });
 }
 

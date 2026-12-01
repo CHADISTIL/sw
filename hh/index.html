@@ -289,6 +289,74 @@ progress::-webkit-progress-value { background:var(--grad3); }
 .ph b { position:absolute; top:0; left:-7px; width:14px; height:12px; background:#ff3b6b; clip-path:polygon(0 0,100% 0,50% 100%); }
 .tlnote { margin-top:8px; }
 @media (max-width:520px) { .tll { width:112px; } .tlz input { width:80px; } }
+
+/* ===== محرر الخط الزمني v11 ===== */
+.tlbar.tools { margin-top:0; }
+.tbtn.sm { width:34px; height:34px; border-radius:10px; }
+.tbtn:disabled { opacity:.35; cursor:default; }
+.btn.acc { background:var(--grad3); color:#fff; border:0; }
+.addwrap { position:relative; }
+.addmenu { position:absolute; top:calc(100% + 6px); inset-inline-start:0; z-index:30; min-width:230px; max-height:320px; overflow:auto; background:#0f1730; border:1px solid var(--line2); border-radius:12px; padding:6px; box-shadow:0 14px 40px rgba(0,0,0,.55); }
+.addmenu[hidden] { display:none; }
+.addmenu button { display:grid; grid-template-columns:12px 1fr; column-gap:10px; align-items:center; width:100%; text-align:start; padding:8px 10px; border:0; background:transparent; color:var(--text); border-radius:8px; cursor:pointer; font:inherit; }
+.addmenu button:hover { background:rgba(255,255,255,.07); }
+.addmenu i { width:10px; height:10px; border-radius:50%; grid-row:span 2; }
+.addmenu span { font-weight:700; font-size:13px; } .addmenu small { color:var(--muted); font-size:11px; }
+.amempty { padding:10px; color:var(--muted); font-size:12px; }
+.clip { touch-action:pan-x pan-y; user-select:none; }
+.clip.sel { touch-action:none; }
+.clip.mv { cursor:grab; } .clip.fixed { cursor:default; }
+.clip.sel { outline:2px solid #fff; outline-offset:-1px; z-index:3; box-shadow:0 0 0 3px rgba(255,255,255,.2); }
+.clip .h { position:absolute; top:0; bottom:0; width:9px; cursor:ew-resize; background:rgba(0,0,0,.28); z-index:2; }
+.clip .h.l { left:0; } .clip .h.r { right:0; }
+.clip .h::after { content:""; position:absolute; top:30%; bottom:30%; left:3px; width:2px; border-radius:2px; background:rgba(255,255,255,.75); }
+.tlrow.cur .tll { background:#17214a; box-shadow:inset 3px 0 0 var(--accent); }
+.tlempty { padding:12px 14px; font-size:12px; color:var(--muted); direction:rtl; position:sticky; left:0; width:max-content; }
+.tlrow { height:34px; } .tlane { height:34px; }
+.clipbar { margin-top:10px; padding:10px; border:1px solid var(--line); border-radius:12px; background:var(--card2); }
+.clipbar[hidden], .clipbar [hidden] { display:none !important; }
+.cbhead { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:13px; }
+.cbgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.clipbar label { display:flex; flex-direction:column; gap:4px; font-size:11.5px; color:var(--muted); margin:0; }
+.clipbar .nw { display:flex; gap:4px; }
+.clipbar input[type=number], .clipbar input[type=text] { width:100%; min-width:0; padding:7px 8px; border-radius:9px; border:1px solid var(--line2); background:#070b16; color:var(--text); font:inherit; font-variant-numeric:tabular-nums; direction:ltr; }
+.clipbar input[type=text] { direction:rtl; }
+.clipbar .nw button { flex:none; width:30px; border-radius:9px; border:1px solid var(--line2); background:#0c1223; color:var(--accent); cursor:pointer; }
+.cbtxt, .cbadd { margin-top:8px; } .cbadd { display:flex; gap:8px; }
+.insp { padding-top:12px; }
+.insphead { display:flex; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+.insphead h3 { margin:0; font-size:15px; } .insphead .grow { flex:1; }
+.insphead .dot, .cbhead .dot { width:10px; height:10px; border-radius:50%; background:var(--accent); flex:none; }
+.sec.flat { border:0; background:none; padding:0; }
+.gpanel { display:none; } .gpanel.on { display:block; }
+.gpanel .sec.flat + .sec.flat { margin-top:14px; }
+.btn.delbtn { color:#ff8095; border-color:rgba(239,68,68,.5); }
+
+[hidden] { display:none !important; }
+
+/* ===== وضع الهاتف (اللمس) ===== */
+@media (pointer:coarse), (max-width:520px) {
+  .tlrow, .tlane { height:46px; }
+  .clip { top:5px; bottom:5px; border-radius:8px; font-size:12px; }
+  .clip .h { width:min(20px,36%); background:rgba(0,0,0,.34); }
+  .clip .h::after { left:calc(50% - 1px); top:26%; bottom:26%; width:3px; }
+  .tbtn.sm { width:42px; height:42px; }
+  .tbtn { width:44px; height:44px; }
+  .tlbar.tools { gap:6px; }
+  .eye { width:30px; height:30px; }
+  .tll { font-size:12px; width:104px; padding:0 4px; gap:4px; }
+  .tick { font-size:11px; }
+  .tlruler .tlane, .tlruler { height:34px; }
+  .clipbar input[type=number], .clipbar input[type=text] { padding:11px 8px; font-size:16px; }
+  .clipbar .nw button { width:40px; }
+  .addmenu button { padding:12px 10px; }
+  .ph::before { width:3px; left:-1.5px; }
+  .ph b { width:20px; height:16px; left:-10px; }
+}
+.grip { flex:none; width:16px; text-align:center; color:var(--muted); font-size:15px; cursor:grab; touch-action:none; user-select:none; line-height:1; }
+.grip.off { visibility:hidden; cursor:default; }
+.tlrow.dragging { opacity:.6; } .tlrow.dropat .tll, .tlrow.dropat .tlane { box-shadow:inset 0 3px 0 var(--accent); }
+.tlempty { padding:6px 10px; }
 </style>
 </head>
 <body>
@@ -324,28 +392,52 @@ progress::-webkit-progress-value { background:var(--grad3); }
     </section>
 
     <section class="card tlcard" id="tlCard">
-      <div class="cardhead"><h3>🎞 شريط الطبقات والمعاينة</h3></div>
+      <div class="cardhead"><h3>🎞 المحرر الزمني</h3><button class="btn sm" id="tlProj" type="button">⚙ المشروع</button></div>
       <div class="tlbar">
         <button class="tbtn" id="tlStart" type="button" title="إلى البداية" aria-label="إلى البداية"><svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M6 5h2.5v14H6zM20 5v14L10 12z"/></svg></button>
-        <button class="tbtn main" id="tlPlay" type="button" title="تشغيل / إيقاف" aria-label="تشغيل"></button>
-        <button class="tbtn" id="tlLoop" type="button" title="تكرار" aria-pressed="true" aria-label="تكرار"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
+        <button class="tbtn main" id="tlPlay" type="button" title="تشغيل / إيقاف (مسافة)" aria-label="تشغيل"></button>
+        <button class="tbtn" id="tlLoop" type="button" title="تكرار" aria-pressed="true" aria-label="تكرار"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></button>
         <span class="tltime" id="tlTime">00:00.0 / 00:00.0</span>
         <span class="grow"></span>
         <label class="tlz">تكبير <input type="range" id="tlZoom" min="1" max="40" step="0.5" value="1"></label>
       </div>
+      <div class="tlbar tools">
+        <div class="addwrap"><button class="btn sm acc" id="tlAdd" type="button">＋ طبقة</button><div class="addmenu" id="addMenu" hidden></div></div>
+        <button class="tbtn sm" id="tlCut" type="button" title="قص عند المؤشر (S)" aria-label="قص"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg></button>
+        <button class="tbtn sm" id="tlDel" type="button" title="حذف المقطع المحدد (Delete)" aria-label="حذف"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg></button>
+        <button class="tbtn sm" id="tlUndo" type="button" title="تراجع (Ctrl+Z)" aria-label="تراجع" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="tbtn sm" id="tlRedo" type="button" title="إعادة (Ctrl+Shift+Z)" aria-label="إعادة" disabled><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        <button class="tbtn sm" id="tlSnap" type="button" title="الالتصاق بالحواف" aria-label="التصاق" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v7a6 6 0 0 0 12 0V3M6 7h4M14 7h4"/></svg></button>
+      </div>
       <div class="tlscroll" id="tlScroll"><div class="tlinner" id="tlInner"></div></div>
-      <div class="hint tlnote">اسحب على مسطرة الزمن أو اضغط على أي مسار للتنقل. اضغط اسم الطبقة لفتح إعداداتها، والعين لإخفائها في المعاينة فقط (لا تؤثر على الفيديو الناتج).</div>
+      <div class="clipbar" id="clipBar" hidden>
+        <div id="cbMain">
+          <div class="cbhead"><i id="cbDot" class="dot"></i><b id="cbName"></b></div>
+          <div class="cbgrid">
+            <label>البداية <span class="nw"><input type="number" id="cbA" step="0.1" min="0"><button type="button" id="cbA2P" title="عند المؤشر">⌖</button></span></label>
+            <label>النهاية <span class="nw"><input type="number" id="cbB" step="0.1" min="0"><button type="button" id="cbB2P" title="عند المؤشر">⌖</button></span></label>
+            <label>المدة <span class="nw"><input type="number" id="cbD" step="0.1" min="0.2"></span></label>
+          </div>
+          <label id="cbTextRow" class="cbtxt" hidden>النص <input type="text" id="cbTxt" dir="auto"></label>
+        </div>
+        <div id="cbAddRow" class="cbadd" hidden><input type="text" id="cbNew" placeholder="سطر جديد عند المؤشر…" dir="auto"><button class="btn sm" id="cbAddBtn" type="button">＋ إضافة سطر</button></div>
+      </div>
+      <div class="hint tlnote">اسحب المقطع لنقله وحوافه لتقصيره، واضغط اسم الطبقة لإعداداتها. ضع المؤشر ثم «قص». العين تخفي الطبقة في المعاينة فقط.</div>
+    </section>
+
+    <section class="card insp" id="insp">
+      <div class="insphead"><i id="inspDot" class="dot"></i><h3 id="inspName">إعدادات المشروع</h3><span class="grow"></span>
+        <button class="btn sm" id="inspProj" type="button" hidden>إعدادات المشروع</button>
+        <button class="btn sm" id="inspUp" type="button" title="رفع الطبقة فوق" hidden>▲ فوق</button><button class="btn sm" id="inspDn" type="button" title="خفض الطبقة تحت" hidden>▼ تحت</button>
+        <button class="btn sm delbtn" id="inspDel" type="button" hidden>حذف الطبقة</button></div>
+      <div id="settings"></div>
     </section>
 
     <section class="card">
       <div class="cardhead"><h3>🎨 ثيمات ألوان منسجمة</h3></div>
       <div class="chips" id="themeChips"></div>
-      <div class="hint">نقرة واحدة تضبط ألوان المؤثر وشريط التقدم وتلوين الكلمات معاً لتصميم متناسق.</div>
+      <div class="hint">نقرة واحدة تضبط ألوان المؤثر وشريط التقدم وتلوين الكلمات معاً.</div>
     </section>
-
-    <nav class="gtabs" id="gTabs" role="tablist" aria-label="أدراج الإعدادات"></nav>
-    <div class="swhint">اسحب يميناً أو يساراً للتنقل بين الأدراج</div>
-    <div id="settings"></div>
 
     <section class="card">
       <div class="cardhead"><h3>إدارة الإعدادات</h3></div>
@@ -397,7 +489,7 @@ progress::-webkit-progress-value { background:var(--grad3); }
     🧠 الملف يُقرأ على دفعات (MP4 / M4A / MP3 / WAV)، والفيديو الطويل يُكتب على القرص لا في الذاكرة.<br>
     ⚠ صيغ أخرى (OGG / FLAC / WebM…) تُفكّ كاملة في الذاكرة، ويُرفض الملف الطويل جداً منها حمايةً من الإغلاق المفاجئ.
   </div>
-  <div class="brandfoot"><img src="icon.svg" alt=""><span><b>Nightcore Tool</b> · <span id="verTxt">v10</span> · <button class="linkbtn" id="updLink" type="button">التحقق من التحديث</button></span></div>
+  <div class="brandfoot"><img src="icon.svg" alt=""><span><b>Nightcore Tool</b> · <span id="verTxt">v12</span> · <button class="linkbtn" id="updLink" type="button">التحقق من التحديث</button></span></div>
 </div>
 
 <!-- نافذة المعاينة المنبثقة -->
@@ -693,7 +785,7 @@ $("install").addEventListener("click", async () => {
   else toast("افتح قائمة المتصفح ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».", 8000);
 });
 /* ---------- التحقق من التحديث ---------- */
-const APP_VER = "v10";
+const APP_VER = "v12";
 let hadCtl = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
 function waitActivated(w) {
   return new Promise(res => {
@@ -791,7 +883,7 @@ function wire(prefix, onRun, onPick, opts) {
       st.textContent = (e && e.message === "تم الإلغاء") ? "تم الإلغاء." : "تعذر التحويل: " + (e.message || e);
     } finally {
       try { lock && lock.release(); } catch (e) {}
-      AUDIO_SPEED = 1; AUDIO_TARGET = null;
+      AUDIO_SPEED = 1; AUDIO_TARGET = null; AUDIO_TRIM = null;
       cancel.style.display = "none";
       go.disabled = false; fileEl.disabled = false;
     }
@@ -838,7 +930,7 @@ function encodeAD(enc, ad) {
 }
 
 /* ---------- نايتكور: إعادة أخذ عيّنات بسرعة مختلفة (السرعة والنغمة معاً) ---------- */
-let AUDIO_SPEED = 1, AUDIO_TARGET = null;
+let AUDIO_SPEED = 1, AUDIO_TARGET = null, AUDIO_TRIM = null;
 class SpeedRS {
   constructor(ch, k) { this.ch = ch; this.k = k; this.t = 0; this.carry = new Float32Array(ch); }
   process(planes) {
@@ -883,8 +975,26 @@ async function makeEncoder(muxer, sr, ch, bitrate, errRef) {
   if (!sup.supported) throw new Error("ترميز AAC غير مدعوم في هذا المتصفح (" + sr + "Hz)");
   const enc = new AudioEncoder({ output: (c, m) => muxer.addAudioChunk(c, m), error: e => errRef.err = e });
   enc.configure(cfg);
-  if (T) return speedEncoder(enc, sr, ch, AUDIO_SPEED * srcSr / sr, T.offsetUs);
-  return AUDIO_SPEED !== 1 ? speedEncoder(enc, sr, ch, AUDIO_SPEED) : enc;
+  const inner = T ? speedEncoder(enc, sr, ch, AUDIO_SPEED * srcSr / sr, T.offsetUs) : AUDIO_SPEED !== 1 ? speedEncoder(enc, sr, ch, AUDIO_SPEED) : enc;
+  return AUDIO_TRIM ? trimEncoder(inner, AUDIO_TRIM, T ? srcSr : sr, ch) : inner;
+}
+// قص جزء من الصوت: يمرّر العيّنات الواقعة بين a و b فقط (بالثواني من بداية الملف)
+function trimEncoder(inner, TR, sr, ch) {
+  let n0 = 0, outN = 0;
+  return {
+    get encodeQueueSize() { return inner.encodeQueueSize; },
+    encode(ad) {
+      const len = ad.numberOfFrames, s0 = Math.max(0, Math.round(TR.a * ad.sampleRate) - n0), e0 = Math.min(len, Math.round(TR.b * ad.sampleRate) - n0);
+      n0 += len;
+      if (e0 <= s0) return;
+      if (s0 === 0 && e0 === len && TR.a === 0 && !isFinite(TR.b)) { inner.encode(ad); return; }
+      const m = e0 - s0, c = ad.numberOfChannels, data = new Float32Array(m * c), tmp = new Float32Array(len);
+      for (let i = 0; i < c; i++) { ad.copyTo(tmp, { planeIndex: i, format: "f32-planar" }); data.set(tmp.subarray(s0, e0), i * m); }
+      const out = new AudioData({ format: "f32-planar", sampleRate: ad.sampleRate, numberOfFrames: m, numberOfChannels: c, timestamp: Math.round(outN / ad.sampleRate * 1e6), data });
+      outN += m; inner.encode(out); out.close();
+    },
+    flush: () => inner.flush(), close: () => inner.close()
+  };
 }
 
 // فك مضغوط ← ترميز AAC، بدفعات صغيرة (مع تمرير اختياري للعينات لمحلّل الإيقاع)
@@ -1393,6 +1503,16 @@ function slotAt(t, each, starts) {
   return { k, tb: t - k * each, len: each };
 }
 
+// حدود شرائح الخلفية: مخصّصة (من الشريط) أو مزامنة الكلمات أو بالتساوي
+const DEFAULT_ORDER = ["lyr", "prog", "ttl", "viz", "fx", "ov", "pt", "vg", "ray"];
+function galStartsFor(G, lines, T) {
+  if (G.starts && G.starts.length > 1) return G.starts.slice();
+  if (G.sync && lines && lines.length) { const st = [0]; lines.forEach(l => { if (l.t > st[st.length - 1] + 0.8) st.push(l.t); }); if (st.length > 1) return st; }
+  const each = Math.max(0.5, G.each), out = [];
+  for (let k = 0; k * each < T && k < 3000; k++) out.push(k * each);
+  return out.length ? out : [0];
+}
+
 const TRANS_LIST = ["fade", "slideL", "slideR", "slideU", "slideD", "zoom", "wipe", "iris", "blinds", "dissolve", "flip"];
 const TRANS_OPTS = [["random", "عشوائي (تنويع)"], ["fade", "تلاشي"], ["slideL", "انزلاق لليسار"], ["slideR", "انزلاق لليمين"], ["slideU", "انزلاق للأعلى"], ["slideD", "انزلاق للأسفل"], ["zoom", "تكبير"], ["wipe", "مسح"], ["iris", "دائرة متسعة"], ["blinds", "شرائح"], ["dissolve", "مربعات متلاشية"], ["flip", "قلب"], ["none", "قطع مباشر"]];
 
@@ -1481,6 +1601,11 @@ function createRenderer(cfg, w, h, banks, lines, env) {
   const fps = cfg.fps, dt = 1 / fps, sc = h / 360;
   const prev = new Float32Array(NB), vals = new Float32Array(NB);
   const L = cfg.lyr, V = cfg.viz, B = cfg.beat, BG = cfg.bg, P = cfg.prog;
+  const SG = cfg.segs || {};
+  const act = (k, t) => { const q = SG[k]; if (!q) return true; for (const x of q) if (t >= x.a && (x.b == null || t < x.b)) return true; return false; };
+  const segStart = (k, t) => { const q = SG[k]; if (!q) return 0; for (const x of q) if (t >= x.a && (x.b == null || t < x.b)) return x.a; return 0; };
+  const bOn = t => B.on && act("beat", t);
+  const ORD = (cfg.order || []).filter(k => DEFAULT_ORDER.includes(k)); DEFAULT_ORDER.forEach(k => { if (!ORD.includes(k)) ORD.push(k); });
   let beat = 0, slow = null;
   const decay = Math.exp(-dt / (0.02 + V.smooth / 100 * 0.5));
   const bDecay = Math.exp(-dt / Math.max(0.03, B.decay / 1000)), slowK = 1 - Math.exp(-dt / 0.8);
@@ -1498,7 +1623,7 @@ function createRenderer(cfg, w, h, banks, lines, env) {
     ctx.fillStyle = BG.color; ctx.fillRect(0, 0, w, h);
     if (bgBank && bgBank.n) {
       let zoom = 1, rot = 0, dx = 0, dy = 0;
-      if (B.on) {
+      if (bOn(t)) {
         zoom += (B.zoom / 100) * bt;
         rot = Math.sin(t * 3.1) * (B.sway * Math.PI / 180) * bt;
         const sa = (B.shake / 100) * bt;
@@ -1514,7 +1639,7 @@ function createRenderer(cfg, w, h, banks, lines, env) {
       ctx.restore();
       if (BG.dim > 0) { ctx.fillStyle = "rgba(0,0,0," + BG.dim + ")"; ctx.fillRect(0, 0, w, h); }
     }
-    if (B.on && B.flash > 0 && bt > 0.01) {
+    if (bOn(t) && B.flash > 0 && bt > 0.01) {
       ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = "rgba(255,255,255," + clamp(B.flash / 100 * bt, 0, 1).toFixed(3) + ")";
       ctx.fillRect(0, 0, w, h);
@@ -1918,7 +2043,7 @@ function createRenderer(cfg, w, h, banks, lines, env) {
   /* ===== الطبقات الجديدة: معرض الصور، الصورة العلوية، الجسيمات، الانفجارات، الأشعة، الفينييت ===== */
   const TT = cfg.ttl;
   function drawTitle(ctx, t, bt) {
-    let main = (TT.text || "").trim(), sub = (TT.sub || "").trim(), tl = t;
+    let main = (TT.text || "").trim(), sub = (TT.sub || "").trim(), tl = t - segStart("ttl", t);
     if (!main && TT.auto && TT.tracks && TT.tracks.length) {
       let tr = TT.tracks[TT.tracks.length - 1];
       for (const x of TT.tracks) if (t >= x.t0 && t < x.t1) { tr = x; break; }
@@ -1955,10 +2080,7 @@ function createRenderer(cfg, w, h, banks, lines, env) {
   const bgBank = banks && banks.bg, ovBank = banks && banks.ov;
   const bgOrder = bgBank ? makeSeq(bgBank.n, G.shuffle, 11) : [], ovOrder = ovBank ? makeSeq(ovBank.n, O.shuffle, 29) : [];
   const gSpec = { each: Math.max(0.5, G.each), trans: G.trans, kind: G.kind, fit: BG.fit, kb: G.kb / 100, seed: 3, starts: null };
-  if (G.sync && lines && lines.length) {
-    const st = [0]; lines.forEach(l => { if (l.t > st[st.length - 1] + 0.8) st.push(l.t); });
-    if (st.length > 1) gSpec.starts = st;
-  }
+  if ((G.starts && G.starts.length > 1) || (G.sync && lines && lines.length)) { const st = galStartsFor(G, lines, cfg.dur || 1e9); if (st.length > 1) gSpec.starts = st; }
   const oSpec = { each: Math.max(0.5, O.each), trans: O.trans, kind: O.kind, fit: O.fit, kb: 0, seed: 17, starts: null };
   let lastPrep = "";
   function prepare(t) {
@@ -2219,16 +2341,19 @@ function createRenderer(cfg, w, h, banks, lines, env) {
       const bt = clamp((cfg.forceBeat != null ? cfg.forceBeat : beat) * B.sens, 0, 1.6);
 
       drawBackground(ctx, t, bt);
-      if (RY.on) drawRays(ctx, t, bt);
-      if (VG.on) drawVignette(ctx, bt);
-      if (PT.on && PT.layer === "back") drawParticles(ctx, t, bt, feat);
-      drawOverlay(ctx, t, bt);
-      if (PT.on && PT.layer === "front") drawParticles(ctx, t, bt, feat);
-      if (FX.on) drawBursts(ctx, t, clamp(b01 - slow, 0, 1) * 4.5);
-      if (V.on) drawViz(ctx, feat);
-      if (TT.on || TT.auto) drawTitle(ctx, t, bt);
-      if (P.on) drawProgress(ctx, clock ? clock.pos : t, clock ? clock.dur : cfg.dur, bt);
-      if (L.on) drawLyrics(ctx, t, bt);
+      const DR = {
+        ray: () => { if (RY.on && act("ray", t)) drawRays(ctx, t, bt); },
+        vg: () => { if (VG.on && act("vg", t)) drawVignette(ctx, bt); },
+        pt: () => { if (PT.on && act("pt", t)) drawParticles(ctx, t, bt, feat); },
+        ov: () => { if (act("ov", t)) drawOverlay(ctx, t, bt); },
+        fx: () => { if (FX.on && act("fx", t)) drawBursts(ctx, t, clamp(b01 - slow, 0, 1) * 4.5); },
+        viz: () => { if (V.on && act("viz", t)) drawViz(ctx, feat); },
+        ttl: () => { if ((TT.on && act("ttl", t)) || TT.auto) drawTitle(ctx, t, bt); },
+        prog: () => { if (P.on && act("prog", t)) drawProgress(ctx, clock ? clock.pos : t, clock ? clock.dur : cfg.dur, bt); },
+        lyr: () => { if (L.on) drawLyrics(ctx, t, bt); }
+      };
+      // order = من الأعلى إلى الأسفل (الأعلى يُرسم آخراً فيظهر فوق غيره)
+      for (let i = ORD.length - 1; i >= 0; i--) { const f = DR[ORD[i]]; if (f) f(); }
     }
   };
 }
@@ -2567,59 +2692,45 @@ function buildField(f) {
   return mk("div", { class: "fld wide" }, kids);
 }
 
-const GROUP_DEFS = [
-  { id: "audio", title: "الصوت", icon: "music", secs: ["sec-audio", "sec-mp"] },
-  { id: "bg", title: "الخلفية", icon: "image", secs: ["sec-video", "sec-gal", "sec-ov"] },
-  { id: "fx", title: "الأجواء", icon: "spark", secs: ["sec-pt", "sec-fx", "sec-ray", "sec-vg"] },
-  { id: "txt", title: "الكلمات", icon: "text", secs: ["sec-lyr", "sec-ttl"] },
-  { id: "viz", title: "الإيقاع", icon: "wave", secs: ["sec-viz", "sec-beat", "sec-prog"] },
-  { id: "gen", title: "عام", icon: "sliders", secs: ["sec-ui"] }
+/* ---------- الطبقات: لا تظهر في الشريط إلا إذا أضافها المستخدم ---------- */
+const LAYERS = [
+  { k: "lyr", name: "الكلمات", color: "#22d3ee", master: "lyrOn", sec: "sec-lyr", hint: "ترجمة / كلمات الأغنية" },
+  { k: "ttl", name: "العنوان", color: "#fbbf24", master: "ttlOn", sec: "sec-ttl", hint: "اسم الأغنية والفنان" },
+  { k: "prog", name: "شريط التقدم", color: "#a78bfa", master: "progOn", sec: "sec-prog", hint: "شريط ووقت" },
+  { k: "viz", name: "محلل الصوت", color: "#34d399", master: "vizOn", sec: "sec-viz", hint: "موجات تتفاعل مع الصوت" },
+  { k: "fx", name: "انفجارات الطبل", color: "#fb7185", master: "fxOn", sec: "sec-fx", hint: "مؤثرات عند الضربات" },
+  { k: "pt", name: "الجسيمات", color: "#f9a8d4", master: "ptOn", sec: "sec-pt", hint: "نجوم · ريش · غبار" },
+  { k: "ov", name: "صورة علوية", color: "#c084fc", master: "ovOn", sec: "sec-ov", hint: "صورة فوق الصورة" },
+  { k: "vg", name: "تعتيم الحواف", color: "#94a3b8", master: "vgOn", sec: "sec-vg", hint: "فينييت" },
+  { k: "ray", name: "أشعة الضوء", color: "#fde047", master: "rayOn", sec: "sec-ray", hint: "أشعة دوّارة" },
+  { k: "beat", name: "نبض الخلفية", color: "#f97316", master: "beatOn", sec: "sec-beat", hint: "تفاعل الصورة مع الإيقاع" },
+  { k: "bg", name: "الخلفية", color: "#60a5fa", sec: "sec-gal", always: true },
+  { k: "audio", name: "الصوت", color: "#2dd4bf", sec: "sec-audio", always: true }
 ];
-const GKEY = "avc-group";
-let curGroup = 0;
+const LBY = {}; LAYERS.forEach(L => { LBY[L.k] = L; });
+const PANELS = { proj: ["sec-video", "sec-mp", "sec-ui"] };
+LAYERS.forEach(L => { PANELS[L.k] = L.k === "audio" ? ["sec-audio"] : [L.sec]; });
+let SEGS = {}, GAL_STARTS = null, TL_READY = false, ORDER = DEFAULT_ORDER.slice();
+const SEL = { k: "proj", i: null };
 function buildSettings() {
-  const root = $("settings"), tabs = $("gTabs");
+  const root = $("settings");
   const byId = {}; SCHEMA.forEach(sec => { byId[sec.id] = sec; });
-  GROUP_DEFS.forEach((g, gi) => {
-    const panel = mk("div", { class: "gpanel", id: "gp-" + g.id, role: "tabpanel" });
-    g.secs.forEach(sid => {
+  Object.keys(PANELS).forEach(pk => {
+    const panel = mk("div", { class: "gpanel" + (pk === "proj" ? " on" : ""), id: "gp-" + pk });
+    PANELS[pk].forEach(sid => {
       const sec = byId[sid];
-      const body = mk("div", { class: "grid" }, sec.items.map(buildField));
-      panel.append(mk("details", { class: "sec", id: sec.id, open: sec.open }, mk("summary", {},
-        mk("span", { class: "si", html: icon(sec.icon) }), mk("span", { class: "st" }, sec.title),
-        sec.master ? mk("span", { class: "badge", id: sec.id + "-b" }, "متوقف") : null), body));
+      panel.append(mk("div", { class: "sec flat", id: sec.id }, mk("div", { class: "grid" }, sec.items.map(buildField))));
     });
     root.append(panel);
-    tabs.append(mk("button", { type: "button", class: "gt", id: "gt-" + g.id, role: "tab", html: icon(g.icon) + "<span>" + g.title + "</span>", onclick: () => showGroup(gi) }));
   });
-}
-function showGroup(i, fromSwipe) {
-  i = clamp(i, 0, GROUP_DEFS.length - 1);
-  const dir = i > curGroup ? "fromL" : "fromR";
-  GROUP_DEFS.forEach((g, gi) => {
-    const p = $("gp-" + g.id), t = $("gt-" + g.id);
-    const on = gi === i;
-    p.classList.remove("fromL", "fromR");
-    if (on) p.classList.add(dir);
-    p.classList.toggle("on", on); t.classList.toggle("on", on); t.setAttribute("aria-selected", on);
-    if (on) t.scrollIntoView({ inline: "center", block: "nearest", behavior: fromSwipe ? "smooth" : "auto" });
-  });
-  curGroup = i;
-  try { localStorage.setItem(GKEY, String(i)); } catch (e) {}
+  { const c = CONTROLS.ptLayer; if (c) { const w = c.el.closest(".fld, .field, label") || c.el.parentElement; if (w) w.hidden = true; } }
+  LAYERS.forEach(L => { if (L.master) { const c = CONTROLS[L.master]; if (c) { const lb = c.el.closest("label"); if (lb) lb.hidden = true; } } });
 }
 buildSettings();
 const DEFAULTS = {};
 Object.keys(CONTROLS).forEach(id => { DEFAULTS[id] = CONTROLS[id].def; setVal(id, CONTROLS[id].def); });
 
-function updateBadges() {
-  SCHEMA.forEach(sec => {
-    if (!sec.master) return;
-    const on = getVal(sec.master), b = $(sec.id + "-b"), d = $(sec.id);
-    b.textContent = on ? "مفعّل" : "متوقف"; b.classList.toggle("on", !!on); d.classList.toggle("dim", !on);
-    const gd = GROUP_DEFS.find(g => g.secs.includes(sec.id)), gt = gd && $("gt-" + gd.id);
-    if (gt) gt.classList.toggle("live", GROUP_DEFS.find(g => g === gd).secs.some(x => { const m = (SCHEMA.find(q => q.id === x) || {}).master; return m && getVal(m); }));
-  });
-}
+function updateBadges() { if (TL_READY) schedulePreview(); }
 
 /* ---------- حفظ / استعادة / تصدير / استيراد ---------- */
 const STORE_KEY = "avc-settings-v2";
@@ -2632,28 +2743,6 @@ function scheduleSave() {
 }
 try { const raw = localStorage.getItem(STORE_KEY); if (raw) applyValues(JSON.parse(raw)); } catch (e) {}
 updateBadges();
-(function initDrawers() {
-  let g = 0; try { g = parseInt(localStorage.getItem(GKEY) || "0", 10) || 0; } catch (e) {}
-  curGroup = -1; showGroup(g);
-  // السحب يميناً/يساراً بين الأدراج (RTL: السحب لليسار = الدرج التالي)
-  const area = $("a2v"); let sx = 0, sy = 0, ok = false;
-  const blocked = el => el.closest && el.closest('input[type=range],input[type=number],input[type=color],textarea,select,.pre,#pv,.actionbar,.secnav');
-  area.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || blocked(e.target)) { ok = false; return; }
-    ok = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
-  }, { passive: true });
-  area.addEventListener("touchend", e => {
-    if (!ok) return; ok = false;
-    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-    showGroup(curGroup + (dx < 0 ? 1 : -1), true);
-  }, { passive: true });
-  document.addEventListener("keydown", e => {
-    if (!$("a2v").classList.contains("on") || /INPUT|TEXTAREA|SELECT/.test((e.target.tagName || ""))) return;
-    if (e.key === "ArrowLeft") showGroup(curGroup + 1, true); else if (e.key === "ArrowRight") showGroup(curGroup - 1, true);
-  });
-})();
-
 $("setReset").addEventListener("click", () => {
   applyValues(DEFAULTS);
   try { localStorage.removeItem(STORE_KEY); } catch (e) {}
@@ -2703,8 +2792,6 @@ $("alignViz").addEventListener("click", () => {
   setVal("progFollow", true);
   updateBadges(); fire("vizY");
 });
-const MASTERS = SCHEMA.filter(x => x.master).map(x => x.master);
-$("settings").addEventListener("change", e => { if (MASTERS.includes(e.target.id)) updateBadges(); });
 const PT_DEFAULTS = {
   stars: { ptCount: 90, ptSize: 1.6, ptSpeed: 3, ptAngle: 90, ptSway: 15, ptTwinkle: 70, ptGlow: true },
   star5: { ptCount: 60, ptSize: 1.8, ptSpeed: 4, ptAngle: 90, ptSway: 20, ptTwinkle: 60, ptGlow: true },
@@ -2731,7 +2818,7 @@ function readCfg() {
   const asp = g("a2vAspect");
   const [w, h] = asp === "9:16" ? [ev(short), ev(short * 16 / 9)] : asp === "1:1" ? [ev(short), ev(short)] : asp === "4:5" ? [ev(short), ev(short * 1.25)] : [qw, qh];
   return {
-    w, h, fps: parseFloat(g("a2vFps")), dur: 0, speed: g("nkSpeed"),
+    w, h, fps: parseFloat(g("a2vFps")), dur: 0, speed: g("nkSpeed"), segs: SEGS, order: ORDER,
     ttl: { on: g("ttlOn"), text: g("ttlText"), sub: g("ttlSub"), anim: g("ttlAnim"), dur: g("ttlDur"), size: g("ttlSize"), x: g("ttlX"), y: g("ttlY"), color: g("ttlColor"), subColor: g("ttlSubColor"), glow: g("ttlGlow"), beat: g("ttlBeat"), auto: false, tracks: null },
     bg: { color: g("a2vBg"), fit: g("a2vFit"), dim: g("a2vDim") / 100 },
     lyr: {
@@ -2745,7 +2832,7 @@ function readCfg() {
       x: g("vizX"), y: g("vizY"), w: g("vizW"), h: g("vizH"), rot: g("vizRot"),
       thick: g("vizThick"), sens: g("vizSens") / 100, smooth: g("vizSmooth"), opacity: g("vizOpacity")
     },
-    gal: { each: g("galEach"), trans: g("galTransDur"), kind: g("galTrans"), kb: g("galKB"), shuffle: g("galShuffle"), sync: g("galSync") },
+    gal: { starts: GAL_STARTS, each: g("galEach"), trans: g("galTransDur"), kind: g("galTrans"), kb: g("galKB"), shuffle: g("galShuffle"), sync: g("galSync") },
     ov: {
       on: g("ovOn"), shape: g("ovShape"), aspect: parseFloat(g("ovAspect")), fit: g("ovFit"), size: g("ovSize"), x: g("ovX"), y: g("ovY"),
       rot: g("ovRot"), spin: g("ovSpin"), beat: g("ovBeat"), opacity: g("ovOpacity"), border: g("ovBorder"), borderColor: g("ovBorderColor"),
@@ -2818,7 +2905,7 @@ $("lyrFile").addEventListener("change", async () => {
 /* ======================================================
    المعاينة الحيّة + النافذة المنبثقة
    ====================================================== */
-const PV = { cv: $("pv"), fcv: $("pvF"), state: null, playing: false, raf: 0, t0: 0, pt0: 0, t: 0, fresh: true, loop: true, zoom: 1, hidden: new Set(), lastT: -1, lastDraw: 0, token: 0, visible: true, closed: false };
+const PV = { cv: $("pv"), fcv: $("pvF"), state: null, playing: false, raf: 0, t0: 0, pt0: 0, t: 0, fresh: true, loop: true, zoom: 1, snap: true, hidden: new Set(), lastT: -1, lastDraw: 0, token: 0, visible: true, closed: false };
 PV.ctx = PV.cv.getContext("2d");
 PV.fctx = PV.fcv.getContext("2d");
 const synthBands = new Uint8Array(NB), synthWave = new Int8Array(WN), synthFeat = { bands: synthBands, wave: synthWave, bass: 0 };
@@ -2834,8 +2921,43 @@ function synth(tt) {
   return synthFeat;
 }
 
+/* ---------- حالة الخط الزمني: المقاطع، التراجع، الحفظ ---------- */
+const TLKEY = "avc-timeline-v1";
+const LY = { lines: [], speed: 1, offset: 0 };
+const r2 = v => Math.round(v * 100) / 100;
+function loadTL() {
+  try { const o = JSON.parse(localStorage.getItem(TLKEY) || "null"); if (o) { SEGS = o.segs || {}; GAL_STARTS = o.gal || null; if (Array.isArray(o.ord)) ORDER = o.ord.filter(k => DEFAULT_ORDER.includes(k)).concat(DEFAULT_ORDER.filter(k => !o.ord.includes(k))); } } catch (e) {}
+}
+function saveTL() { try { localStorage.setItem(TLKEY, JSON.stringify({ segs: SEGS, gal: GAL_STARTS, ord: ORDER })); } catch (e) {} }
+loadTL();
+const layerSegs = k => SEGS[k] || (SEGS[k] = [{ a: 0, b: null }]);
+const isPresent = L => L.always || getVal(L.master);
+
+const UNDO = [], REDO = [];
+function snapState() {
+  const m = {}; LAYERS.forEach(L => { if (L.master) m[L.k] = !!getVal(L.master); });
+  return { j: JSON.stringify({ segs: SEGS, gal: GAL_STARTS, ord: ORDER, lyr: getVal("lyrText"), m }), parts: audioFiles.map(p => ({ f: p.f, a: p.a, b: p.b })) };
+}
+function restoreState(s) {
+  const o = JSON.parse(s.j);
+  SEGS = o.segs || {}; GAL_STARTS = o.gal || null; if (o.ord) ORDER = o.ord;
+  LAYERS.forEach(L => { if (L.master) setVal(L.master, !!o.m[L.k]); });
+  setVal("lyrText", o.lyr);
+  audioFiles = s.parts.map(p => ({ f: p.f, a: p.a, b: p.b }));
+  if (!isPresent(LBY[SEL.k] || { always: true })) showPanel("proj");
+  SEL.i = null; saveTL(); onAudioListChanged(true);
+}
+function pushUndo(s) { UNDO.push(s || snapState()); if (UNDO.length > 80) UNDO.shift(); REDO.length = 0; undoBtns(); }
+function undo() { if (!UNDO.length) return; REDO.push(snapState()); restoreState(UNDO.pop()); undoBtns(); }
+function redo() { if (!REDO.length) return; UNDO.push(snapState()); restoreState(REDO.pop()); undoBtns(); }
+function undoBtns() { $("tlUndo").disabled = !UNDO.length; $("tlRedo").disabled = !REDO.length; }
+
 let pvTimer = null;
 function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(buildPreview, 100); scheduleSave(); }
+
+/* ---------- مقاطع الصوت (أجزاء الملفات) ---------- */
+const fullDur = p => Math.max(0, durCache.get(fkey(p.f)) || 0);
+const partDur = p => { const f = fullDur(p); return f > 0 ? Math.max(0.1, (p.b == null ? f : Math.min(p.b, f)) - p.a) : 0; };
 
 async function buildPreview() {
   const token = ++PV.token;
@@ -2844,45 +2966,31 @@ async function buildPreview() {
   await ensureFont(cfg.lyr.font);
   if (token !== PV.token) return;
   const speed = cfg.speed || 1, n = audioFiles.length;
-  const durs = audioFiles.map(f => durCache.get(fkey(f)) || 0);
+  const durs = audioFiles.map(partDur);
   const known = n > 0 && durs.every(d => d > 0);
   let T = known ? durs.reduce((a, b) => a + b, 0) / speed : 30;
   T = Math.max(4, T); cfg.dur = T;
-  // مقاطع الصوت على الخط الزمني
   const atracks = []; let acc = 0;
-  audioFiles.forEach((f, i) => { const d = known ? durs[i] / speed : T / n; atracks.push({ t0: acc, t1: acc + d, name: baseName(f) }); acc += d; });
+  audioFiles.forEach((p, i) => { const d = known ? durs[i] / speed : T / n; atracks.push({ t0: acc, t1: acc + d, name: baseName(p.f) }); acc += d; });
   cfg.ttl.auto = n > 1 && getVal("mpMode") === "merge" && getVal("mpNow");
   if (cfg.ttl.auto) cfg.ttl.tracks = atracks;
-  else if (getVal("mpNow") && false) cfg.ttl.tracks = null;
   let lines = null;
   if (cfg.lyr.on) {
     const parsed = parseLyrics(cfg.lyr.text);
-    const useP = parsed.entries.length ? parsed : { timed: true, entries: [
-      { t: 0.5, end: 4.5, text: "كلمات الأغنية تظهر هنا — Lyrics preview", words: null },
-      { t: 4.5, end: 8.5, text: "السطر التالي يظهر بعد ذلك", words: null },
-      { t: 8.5, end: 12.5, text: "ثالث الأسطر في المعاينة", words: null }] };
-    lines = speed === 1 ? prepareLyrics(useP, T, cfg.lyr.offset) : scaleLines(prepareLyrics(useP, T * speed, cfg.lyr.offset), 1 / speed);
+    lines = speed === 1 ? prepareLyrics(parsed, T, cfg.lyr.offset) : scaleLines(prepareLyrics(parsed, T * speed, cfg.lyr.offset), 1 / speed);
   }
+  LY.lines = (lines || []).map(l => ({ t: l.t, end: l.end, text: l.text })); LY.speed = speed; LY.offset = cfg.lyr.offset;
+  const full = readCfg();
+  full.ttl.auto = cfg.ttl.auto;
   // إخفاء طبقات في المعاينة فقط
   const H = PV.hidden;
-  if (H.has("lyr")) cfg.lyr.on = false;
-  if (H.has("ttl")) { cfg.ttl.on = false; cfg.ttl.auto = false; }
-  if (H.has("prog")) cfg.prog.on = false;
-  if (H.has("viz")) cfg.viz.on = false;
-  if (H.has("fx")) cfg.fx.on = false;
-  if (H.has("pt")) cfg.pt.on = false;
-  if (H.has("ov")) cfg.ov.on = false;
-  if (H.has("vg")) cfg.vg.on = false;
-  if (H.has("ray")) cfg.ray.on = false;
-  if (H.has("beat")) cfg.beat.on = false;
+  ["lyr", "ttl", "prog", "viz", "fx", "pt", "ov", "vg", "ray", "beat"].forEach(k => { if (H.has(k)) { cfg[k].on = false; if (k === "ttl") cfg.ttl.auto = false; } });
   const banks = { bg: H.has("bg") ? new ImageBank([], 1) : pvBanks.bg, ov: usesOv(cfg) ? pvBanks.ov : null };
   const ratio = cfg.w / cfg.h, PW = ratio >= 1 ? 640 : Math.round(640 * ratio), PH = ratio >= 1 ? Math.round(640 / ratio) : 640;
   if (PV.cv.width !== PW || PV.cv.height !== PH) { PV.cv.width = PW; PV.cv.height = PH; PV.fcv.width = PW; PV.fcv.height = PH; }
   PV.W = PW; PV.H = PH;
   PV.cv.style.aspectRatio = PV.fcv.style.aspectRatio = PW + " / " + PH;
   PV.cv.style.width = ratio >= 1 ? "100%" : "min(100%, calc(72vh * " + ratio.toFixed(4) + "))";
-  const full = readCfg();   // الإعدادات الكاملة (قبل الإخفاء) لرسم الشريط
-  full.ttl.auto = n > 1 && getVal("mpMode") === "merge" && getVal("mpNow");
   PV.state = { cfg, full, lines, T, speed, atracks, known, banks, renderer: createRenderer(cfg, PW, PH, banks, lines, null) };
   if (PV.fresh) { PV.t = autoTime(PV.state); PV.fresh = false; }
   PV.t = clamp(PV.t, 0, T);
@@ -2914,20 +3022,18 @@ function drawAt(t, animated) {
     const x = PV.ctx;
     x.save(); x.fillStyle = "rgba(255,255,255,0.55)"; x.font = '600 22px system-ui, "Segoe UI", Tahoma, Arial, sans-serif';
     x.textAlign = "center"; x.textBaseline = "middle"; x.direction = "rtl";
-    x.fillText("فعّل كلمات أو مؤثراً أو شريط تقدم لتظهر المعاينة", PV.W / 2, PV.H / 2 - 10);
+    x.fillText("أضف طبقة من الشريط أو اختر صوراً لتظهر المعاينة", PV.W / 2, PV.H / 2 - 10);
     x.font = '14px system-ui, "Segoe UI", Tahoma, Arial, sans-serif'; x.fillStyle = "rgba(255,255,255,0.35)";
-    x.fillText("بدونها يُنشأ فيديو ثابت سريع جداً", PV.W / 2, PV.H / 2 + 25);
+    x.fillText("بدون طبقات يُنشأ فيديو ثابت سريع جداً", PV.W / 2, PV.H / 2 + 25);
     x.restore();
   }
   syncFloat();
 }
 function paintStatic() { if (PV.state) drawAt(PV.t, false); }
-
 function syncFloat() {
   const f = $("pvFloat");
   if (!f.hidden) PV.fctx.drawImage(PV.cv, 0, 0, PV.fcv.width, PV.fcv.height);
 }
-
 function loop(ts) {
   if (!PV.playing) return;
   PV.raf = requestAnimationFrame(loop);
@@ -2967,89 +3073,152 @@ $("tlPlay").innerHTML = ICON_PLAY;
 $("tlPlay").addEventListener("click", () => setPlaying(!PV.playing));
 $("tlStart").addEventListener("click", () => seek(0));
 $("tlLoop").addEventListener("click", () => { PV.loop = !PV.loop; $("tlLoop").setAttribute("aria-pressed", PV.loop); });
+$("tlSnap").addEventListener("click", () => { PV.snap = !PV.snap; $("tlSnap").setAttribute("aria-pressed", PV.snap); });
 document.addEventListener("visibilitychange", () => { if (document.hidden && PV.playing) setPlaying(false); });
-document.addEventListener("keydown", e => {
-  if (e.code !== "Space" || !$("a2v").classList.contains("on") || /INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName || "")) return;
-  e.preventDefault(); setPlaying(!PV.playing);
-});
 
 /* ======================================================
-   شريط الطبقات (Timeline) — مسارات، مقاطع، مؤشر تشغيل
+   محرر الخط الزمني — مسارات ومقاطع قابلة للسحب والقص
    ====================================================== */
-const LABELW = 132, TL = { pps: 10, T: 30 };
+const LABELW = (matchMedia("(pointer:coarse), (max-width:520px)").matches ? 104 : 132), TL = { pps: 10, T: 30, snaps: [], thr: 0.1, tracks: [] };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtT = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2, "0") + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
 function optLabel(id) { try { return CONTROLS[id].el.selectedOptions[0].textContent.replace(/[✦★♪]/g, "").trim(); } catch (e) { return ""; } }
 const EYE_ON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19C5.5 19 2 12 2 12a18 18 0 0 1 4.1-5M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
 
-function slotClips(N, each, trans, T, starts, order, label) {
-  const out = []; if (!N) return out;
-  const n = starts ? starts.length : Math.ceil(T / each);
-  for (let k = 0; k < n && k < 3000; k++) {
-    const a = starts ? starts[k] : k * each; if (a >= T) break;
-    const b = Math.min(T, starts ? (k + 1 < starts.length ? starts[k + 1] : T) : (k + 1) * each), len = b - a;
-    out.push({ a, b, label: label(order[k % N] + 1), tr: N > 1 && k > 0 ? Math.min(trans, len * 0.6) : 0 });
+function snapPick(x) {
+  if (!PV.snap) return x;
+  let best = x, bd = TL.thr;
+  for (const s of TL.snaps) { const d = Math.abs(s - x); if (d < bd) { bd = d; best = s; } }
+  return best;
+}
+function galStartsView(S) { return galStartsFor(S.full.gal, S.lines, S.T).filter(x => x < S.T); }
+function ensureCustomStarts(S) { if (!(GAL_STARTS && GAL_STARTS.length > 1)) GAL_STARTS = galStartsFor(S.full.gal, S.lines, S.T).filter(x => x < S.T).map(r2); }
+
+/* محوّلات التحرير: لكل نوع مسار طريقة لحساب النتيجة (calc) وتطبيقها (apply) */
+const ADP = {
+  seg: {
+    move: true, L: () => true, R: () => true,
+    calc(mode, dt, o, S) {
+      const T = S.T, len = o.b - o.a; let a = o.a, b = o.b;
+      if (mode === "move") {
+        a = clamp(o.a + dt, 0, Math.max(0, T - len));
+        const sa = snapPick(a), sb = snapPick(a + len);
+        if (sa !== a) a = sa; else if (sb !== a + len) a = sb - len;
+        a = clamp(a, 0, Math.max(0, T - len)); b = a + len;
+      } else if (mode === "L") a = clamp(snapPick(o.a + dt), 0, o.b - 0.2);
+      else b = clamp(snapPick(o.b + dt), o.a + 0.2, T);
+      return { a, b, apply: (k, i) => { const s = layerSegs(k)[i]; s.a = r2(a); s.b = b >= T - 0.05 ? null : r2(b); } };
+    }
+  },
+  lyr: {
+    move: true, L: () => true, R: () => true,
+    calc(mode, dt, o, S) {
+      const T = S.T, len = o.b - o.a; let a = o.a, b = o.b;
+      if (mode === "move") { a = clamp(o.a + dt, 0, Math.max(0, T - len)); const sa = snapPick(a), sb = snapPick(a + len); if (sa !== a) a = sa; else if (sb !== a + len) a = sb - len; a = Math.max(0, a); b = a + len; }
+      else if (mode === "L") a = clamp(snapPick(o.a + dt), 0, o.b - 0.2);
+      else b = clamp(snapPick(o.b + dt), o.a + 0.2, T);
+      return { a, b, apply: (k, i) => { LY.lines[i].t = r2(a); LY.lines[i].end = r2(b); } };
+    }
+  },
+  bg: {
+    move: false, L: (i) => i > 0, R: (i, n) => i < n - 1,
+    calc(mode, dt, o, S, k, i) {
+      const st = galStartsView(S), n = st.length; let a = o.a, b = o.b;
+      if (mode === "L" && i > 0) { a = clamp(snapPick(o.a + dt), st[i - 1] + 0.3, o.b - 0.3); return { a, b, apply: () => { ensureCustomStarts(S); GAL_STARTS[i] = r2(a); } }; }
+      if (mode === "R" && i < n - 1) { b = clamp(snapPick(o.b + dt), o.a + 0.3, (i + 2 < n ? st[i + 2] : S.T) - 0.3); return { a, b, apply: () => { ensureCustomStarts(S); GAL_STARTS[i + 1] = r2(b); } }; }
+      return null;
+    }
+  },
+  audio: {
+    move: false, L: (i) => fullDur(audioFiles[i]) > 0, R: (i) => fullDur(audioFiles[i]) > 0,
+    calc(mode, dt, o, S, k, i) {
+      const p = audioFiles[i], full = fullDur(p), sp = S.speed, pb = p.b == null ? full : Math.min(p.b, full);
+      if (!(full > 0)) return null;
+      if (mode === "L") { const na = clamp(p.a + dt * sp, 0, pb - 0.3); return { a: o.a, b: o.a + (pb - na) / sp, apply: () => { p.a = r2(na); } }; }
+      if (mode === "R") { const nb = clamp(pb + dt * sp, p.a + 0.3, full); return { a: o.a, b: o.a + (nb - p.a) / sp, apply: () => { p.b = nb >= full - 0.05 ? null : r2(nb); } }; }
+      return null;
+    }
   }
+};
+
+function segLabel(k, S) {
+  const c = S.full;
+  switch (k) {
+    case "ttl": return (c.ttl.text || c.ttl.sub || (c.ttl.auto ? "اسم المقطع تلقائياً" : "العنوان")).split("\n")[0];
+    case "prog": return optLabel("progStyle") || "شريط التقدم";
+    case "viz": return optLabel("vizShape") || "محلل الصوت";
+    case "fx": return optLabel("fxStyle") + " — عند كل ضربة طبل";
+    case "pt": return optLabel("ptType") || "جسيمات";
+    case "ov": return "صورة علوية";
+    case "vg": return "فينييت";
+    case "ray": return "أشعة دوّارة";
+    case "beat": return "تفاعل الصورة مع الإيقاع";
+  }
+  return "";
+}
+function buildTracks(S) {
+  const c = S.full, T = S.T, out = [];
+  const seq = ORDER.map(k => LBY[k]).concat(["beat", "bg", "audio"].map(k => LBY[k]));
+  seq.forEach(L => {
+    if (!isPresent(L)) return;
+    let kind = "seg", clips = [];
+    if (L.k === "lyr") {
+      kind = "lyr";
+      clips = LY.lines.map(l => ({ a: l.t, b: Math.min(T, Math.max(l.t + 0.1, l.end)), label: l.text }));
+    } else if (L.k === "bg") {
+      const N = imgFiles.length;
+      if (!N) { kind = "bgcolor"; clips = [{ a: 0, b: T, label: "لون الخلفية — أضف صوراً من الإعدادات" }]; }
+      else {
+        kind = "bg";
+        const st = galStartsView(S), order = makeSeq(N, c.gal.shuffle, 11), trn = c.gal.trans;
+        clips = st.map((a, i) => { const b = i + 1 < st.length ? st[i + 1] : T; return { a, b, label: "صورة " + (order[i % N] + 1) + (c.gal.kb > 0 ? " · تقريب" : ""), tr: N > 1 && i > 0 ? Math.min(trn, (b - a) * 0.6) : 0 }; });
+      }
+    } else if (L.k === "audio") {
+      kind = "audio";
+      if (S.atracks.length) { let acc = 0; clips = audioFiles.map((p, i) => { const d = S.atracks[i].t1 - S.atracks[i].t0; const cl = { a: S.atracks[i].t0, b: S.atracks[i].t1, label: S.atracks[i].name + (p.a > 0 || p.b != null ? " ✂" : "") + (S.speed !== 1 ? "  ×" + S.speed : "") }; return cl; }); }
+      else { kind = "audioempty"; clips = [{ a: 0, b: T, label: "اختر ملفاً صوتياً" }]; }
+    } else {
+      layerSegs(L.k).forEach((s, i) => clips.push({ a: s.a, b: s.b == null ? T : Math.min(T, s.b), label: segLabel(L.k, S), dash: L.k === "fx" || L.k === "beat" }));
+    }
+    out.push({ k: L.k, name: L.name, color: L.color, kind, clips, on: true });
+  });
   return out;
 }
-function computeTracks(S) {
-  const c = S.full, T = S.T, full = (label, dash) => [{ a: 0, b: T, label, dash }];
-  const gN = imgFiles.length, oN = ovFiles.length;
-  let starts = null;
-  if (c.gal.sync && S.lines && S.lines.length) { const st = [0]; S.lines.forEach(l => { if (l.t > st[st.length - 1] + 0.8) st.push(l.t); }); if (st.length > 1) starts = st; }
-  const gOrder = makeSeq(gN, c.gal.shuffle, 11), oOrder = makeSeq(oN, c.ov.shuffle, 29);
-  const ttlClips = c.ttl.auto && S.atracks.length ? S.atracks.map(x => ({ a: x.t0, b: c.ttl.dur > 0 ? Math.min(x.t1, x.t0 + c.ttl.dur) : x.t1, label: x.name }))
-    : [{ a: 0, b: c.ttl.dur > 0 ? Math.min(T, c.ttl.dur) : T, label: (c.ttl.text || c.ttl.sub || "").split("\n")[0] }];
-  const aud = S.atracks.length ? S.atracks.map(x => ({ a: x.t0, b: x.t1, label: x.name + (S.speed !== 1 ? "  ×" + S.speed : "") })) : full("صوت تجريبي (اختر ملفاً)" + (S.speed !== 1 ? "  ×" + S.speed : ""));
-  return [
-    { k: "lyr", name: "الكلمات", color: "#22d3ee", sec: "sec-lyr", on: c.lyr.on, clips: (S.lines || []).map(l => ({ a: l.t, b: Math.min(T, l.end), label: l.text })) },
-    { k: "ttl", name: "العنوان", color: "#fbbf24", sec: "sec-ttl", on: usesTtl(c), clips: ttlClips },
-    { k: "prog", name: "شريط التقدم", color: "#a78bfa", sec: "sec-prog", on: c.prog.on, clips: full(optLabel("progStyle") || "شريط التقدم") },
-    { k: "viz", name: "محلل الصوت", color: "#34d399", sec: "sec-viz", on: c.viz.on, clips: full(optLabel("vizStyle") || "محلل") },
-    { k: "fx", name: "انفجارات الطبل", color: "#fb7185", sec: "sec-fx", on: c.fx.on, clips: full(optLabel("fxStyle") + " — عند كل ضربة طبل", true) },
-    { k: "pt", name: "الجسيمات", color: "#f9a8d4", sec: "sec-pt", on: c.pt.on, clips: full(optLabel("ptType") || "جسيمات") },
-    { k: "ov", name: "صورة علوية", color: "#c084fc", sec: "sec-ov", on: usesOv(c), clips: slotClips(oN, Math.max(0.5, c.ov.each), c.ov.trans, T, null, oOrder, i => "صورة " + i) },
-    { k: "vg", name: "تعتيم الحواف", color: "#94a3b8", sec: "sec-vg", on: c.vg.on, clips: full("فينييت") },
-    { k: "ray", name: "أشعة الضوء", color: "#fde047", sec: "sec-ray", on: c.ray.on, clips: full("أشعة دوّارة") },
-    { k: "beat", name: "نبض الخلفية", color: "#f97316", sec: "sec-beat", on: c.beat.on, clips: full("تفاعل الصورة مع الإيقاع", true) },
-    { k: "bg", name: "الخلفية", color: "#60a5fa", sec: "sec-gal", on: true, clips: gN ? slotClips(gN, Math.max(0.5, c.gal.each), c.gal.trans, T, starts, gOrder, i => "صورة " + i + (c.gal.kb > 0 ? " · تقريب" : "")) : full("لون الخلفية") },
-    { k: "audio", name: "الصوت", color: "#2dd4bf", sec: "sec-audio", on: true, noEye: true, clips: aud }
-  ];
-}
-function openSection(secId) {
-  const gi = GROUP_DEFS.findIndex(g => g.secs.includes(secId)); if (gi < 0) return;
-  showGroup(gi, true);
-  const d = $(secId); if (!d) return;
-  d.open = true;
-  setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-}
+
 function renderTimeline() {
   const S = PV.state, box = $("tlScroll"), inner = $("tlInner"); if (!S) return;
   const sl = box.scrollLeft, T = S.T;
   const avail = Math.max(180, (box.clientWidth || 340) - LABELW - 2);
-  const pps = avail / T * PV.zoom; TL.pps = pps; TL.T = T;
+  const pps = avail / T * PV.zoom; TL.pps = pps; TL.T = T; TL.thr = 9 / pps;
   const step = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600].find(x => x * pps >= 70) || 7200;
   let ticks = "";
   for (let t = 0; t <= T + 1e-6; t += step) ticks += '<div class="tick" style="left:' + (t * pps).toFixed(1) + 'px">' + fmtR(t) + "</div>";
   const sub = step / (step >= 10 ? 5 : step >= 2 ? 2 : 4);
   if (sub * pps >= 14) for (let t = sub; t <= T; t += sub) if (Math.abs(t / step - Math.round(t / step)) > 1e-6) ticks += '<div class="tick sm" style="left:' + (t * pps).toFixed(1) + 'px"></div>';
-  let rows = '<div class="tlrow tlruler"><div class="tll">الزمن</div><div class="tlane rul" id="tlRul" style="width:' + (T * pps).toFixed(1) + 'px">' + ticks + "</div></div>";
-  computeTracks(S).forEach(tr => {
-    const hid = PV.hidden.has(tr.k);
-    const clips = tr.clips.map(c => {
-      const w = Math.max(3, (c.b - c.a) * pps - 1);
-      return '<div class="clip' + (c.dash ? " dash" : "") + '" style="left:' + (c.a * pps).toFixed(1) + "px;width:" + w.toFixed(1) + "px;--c:" + tr.color + '" title="' + esc(c.label) + '">' +
-        (c.tr ? '<i class="tr" style="width:' + Math.min(w, c.tr * pps).toFixed(1) + 'px"></i>' : "") + "<span>" + esc(c.label) + "</span></div>";
+  const lw = (T * pps).toFixed(1);
+  let rows = '<div class="tlrow tlruler"><div class="tll">الزمن</div><div class="tlane rul" id="tlRul" style="width:' + lw + 'px">' + ticks + "</div></div>";
+  TL.tracks = buildTracks(S);
+  TL.tracks.forEach(tr => {
+    const hid = PV.hidden.has(tr.k), ad = ADP[tr.kind];
+    const clips = tr.clips.map((c, i) => {
+      const w = Math.max(4, (c.b - c.a) * pps - 1);
+      const sel = SEL.k === tr.k && SEL.i === i;
+      const hl = ad && ad.L(i, tr.clips.length) ? '<u class="h l"></u>' : "", hr = ad && ad.R(i, tr.clips.length) ? '<u class="h r"></u>' : "";
+      return '<div class="clip' + (c.dash ? " dash" : "") + (sel ? " sel" : "") + (ad && ad.move ? " mv" : "") + (ad ? "" : " fixed") + '" data-k="' + tr.k + '" data-i="' + i + '" style="left:' + (c.a * pps).toFixed(1) + "px;width:" + w.toFixed(1) + "px;--c:" + tr.color + '" title="' + esc(c.label) + '">' +
+        hl + (c.tr ? '<i class="tr" style="width:' + Math.min(w, c.tr * pps).toFixed(1) + 'px"></i>' : "") + "<span>" + esc(c.label) + "</span>" + hr + "</div>";
     }).join("");
-    rows += '<div class="tlrow' + (tr.on ? "" : " off") + (hid ? " hid" : "") + '" data-sec="' + tr.sec + '"><div class="tll">' +
-      (tr.noEye ? '<span style="width:22px"></span>' : '<button class="eye' + (hid ? " off" : "") + '" type="button" data-eye="' + tr.k + '" title="' + (hid ? "إظهار في المعاينة" : "إخفاء في المعاينة") + '">' + (hid ? EYE_OFF : EYE_ON) + "</button>") +
-      '<span class="dot" style="background:' + (tr.on ? tr.color : "#475569") + '"></span><span class="nm" title="فتح إعدادات الطبقة">' + tr.name + '</span></div><div class="tlane" style="width:' + (T * pps).toFixed(1) + 'px">' + clips + "</div></div>";
+    rows += '<div class="tlrow' + (hid ? " hid" : "") + (SEL.k === tr.k ? " cur" : "") + '" data-k="' + tr.k + '"><div class="tll">' +
+      (ORDER.includes(tr.k) ? '<span class="grip" data-grip="' + tr.k + '" title="اسحب لتغيير الترتيب (الأعلى = فوق)">⠿</span>' : '<span class="grip off"></span>') +
+      (tr.k === "audio" ? '<span style="width:22px"></span>' : '<button class="eye' + (hid ? " off" : "") + '" type="button" data-eye="' + tr.k + '" title="' + (hid ? "إظهار في المعاينة" : "إخفاء في المعاينة") + '">' + (hid ? EYE_OFF : EYE_ON) + "</button>") +
+      '<span class="dot" style="background:' + tr.color + '"></span><span class="nm" title="إعدادات الطبقة">' + tr.name + '</span></div><div class="tlane" style="width:' + lw + 'px">' + clips + "</div></div>";
   });
+  if (TL.tracks.length <= 2) rows += '<div class="tlempty">اضغط «＋ طبقة» لإضافة كلمات أو مؤثرات أو صورة علوية…</div>';
   inner.style.width = (LABELW + T * pps) + "px";
   inner.innerHTML = rows + '<div class="ph" id="tlPh"><b></b></div>';
   box.scrollLeft = sl;
   updatePlayhead(true);
+  renderClipBar();
 }
 function updatePlayhead(noScroll) {
   const S = PV.state, ph = $("tlPh"); if (!S || !ph) return;
@@ -3061,36 +3230,270 @@ function updatePlayhead(noScroll) {
     if (x > box.scrollLeft + vis - 24 || x < box.scrollLeft + LABELW) box.scrollLeft = Math.max(0, x - LABELW - 30);
   }
 }
+
+/* ---------- اللوحات (الإعدادات) والتحديد ---------- */
+function showPanel(k) {
+  document.querySelectorAll(".gpanel").forEach(p => p.classList.toggle("on", p.id === "gp-" + k));
+  SEL.k = k;
+  const L = LBY[k];
+  $("inspName").textContent = L ? L.name : "إعدادات المشروع";
+  $("inspDot").style.background = L ? L.color : "var(--accent)";
+  $("inspDel").hidden = !(L && !L.always);
+  $("inspUp").hidden = $("inspDn").hidden = !ORDER.includes(k);
+  $("inspProj").hidden = k === "proj";
+}
+function selectLayer(k, i, scroll) {
+  const changed = SEL.k !== k;
+  showPanel(k); SEL.i = i == null ? null : i;
+  document.querySelectorAll(".tlrow").forEach(r => r.classList.toggle("cur", r.dataset.k === k));
+  document.querySelectorAll(".clip").forEach(c => c.classList.toggle("sel", c.dataset.k === k && +c.dataset.i === SEL.i));
+  renderClipBar();
+  if (scroll) $("insp").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function curClip() {
+  const tr = TL.tracks.find(t => t.k === SEL.k); if (!tr || SEL.i == null) return null;
+  const c = tr.clips[SEL.i]; return c ? { tr, c, i: SEL.i } : null;
+}
+function renderClipBar() {
+  const bar = $("clipBar"), cc = curClip(), L = LBY[SEL.k];
+  const showAdd = SEL.k === "lyr";
+  bar.hidden = !cc && !showAdd;
+  $("cbMain").hidden = !cc;
+  $("cbAddRow").hidden = !showAdd;
+  if (cc) {
+    $("cbName").textContent = cc.tr.name + " — مقطع " + (cc.i + 1);
+    $("cbDot").style.background = cc.tr.color;
+    $("cbA").value = r2(cc.c.a); $("cbB").value = r2(cc.c.b); $("cbD").value = r2(cc.c.b - cc.c.a);
+    const ad = ADP[cc.tr.kind]; const ed = !!ad;
+    ["cbA", "cbB", "cbD"].forEach(id => { $(id).disabled = !ed; });
+    $("cbTextRow").hidden = cc.tr.kind !== "lyr";
+    if (cc.tr.kind === "lyr") $("cbTxt").value = LY.lines[cc.i] ? LY.lines[cc.i].text : "";
+  }
+}
+function collectSnaps(skipK, skipI) {
+  const s = [0, TL.T, PV.t];
+  TL.tracks.forEach(tr => tr.clips.forEach((c, i) => { if (tr.k === skipK && i === skipI) return; s.push(c.a, c.b); }));
+  return s;
+}
+function afterEdit(k) {
+  if (k === "lyr") commitLyrics();
+  saveTL(); schedulePreview();
+}
+const srtTime = s => { s = Math.max(0, s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s - h * 3600 - m * 60; return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + x.toFixed(3).replace(".", ",").padStart(6, "0"); };
+function commitLyrics() {
+  const lines = LY.lines.slice().sort((x, y) => x.t - y.t), sp = LY.speed, off = LY.offset;
+  const srt = lines.map((l, i) => (i + 1) + "\n" + srtTime(l.t * sp - off) + " --> " + srtTime(l.end * sp - off) + "\n" + String(l.text).replace(/\n+/g, " ")).join("\n\n") + "\n";
+  setVal("lyrText", srt); fire("lyrText");
+  SEL.i = null;
+}
+
+/* ---------- عمليات: قص، حذف، إضافة طبقة، إزالة ---------- */
+function cutAtPlayhead() {
+  const S = PV.state, t = PV.t, k = SEL.k, L = LBY[k];
+  if (!S || !L) { toast("اختر طبقة أولاً (اضغط اسمها في الشريط) ثم ضع المؤشر حيث تريد القص."); return; }
+  const tr = TL.tracks.find(x => x.k === k); if (!tr) return;
+  const idx = tr.clips.findIndex(c => t > c.a + 0.1 && t < c.b - 0.1);
+  if (idx < 0 && tr.kind !== "bg") { toast("ضع مؤشر التشغيل داخل مقطع الطبقة المحددة ثم اضغط قص."); return; }
+  if (tr.kind === "seg") {
+    pushUndo(); const segs = layerSegs(k), s = segs[idx], T = S.T, ob = s.b;
+    s.b = r2(t); segs.splice(idx + 1, 0, { a: r2(t), b: ob }); SEL.i = idx + 1;
+  } else if (tr.kind === "lyr") {
+    pushUndo(); const l = LY.lines[idx], ob = l.end; l.end = r2(t); LY.lines.splice(idx + 1, 0, { t: r2(t), end: ob, text: l.text });
+  } else if (tr.kind === "bg") {
+    pushUndo(); ensureCustomStarts(S);
+    if (!GAL_STARTS.some(x => Math.abs(x - t) < 0.3)) { GAL_STARTS.push(r2(t)); GAL_STARTS.sort((a, b) => a - b); }
+  } else if (tr.kind === "audio") {
+    const p = audioFiles[idx], c = tr.clips[idx], full = fullDur(p);
+    if (!(full > 0)) { toast("مدة هذا الملف غير معروفة بعد."); return; }
+    pushUndo(); const x = p.a + (t - c.a) * S.speed, pb = p.b;
+    p.b = r2(x); audioFiles.splice(idx + 1, 0, { f: p.f, a: r2(x), b: pb }); SEL.i = idx + 1; onAudioListChanged(true);
+  } else { toast("هذه الطبقة لا تدعم القص."); return; }
+  afterEdit(k);
+}
+function deleteSelected() {
+  const k = SEL.k, cc = curClip();
+  if (!LBY[k] || !cc) { toast("اضغط على مقطع في الشريط لتحديده ثم احذفه."); return; }
+  const S = PV.state, kind = cc.tr.kind;
+  if (kind === "seg") {
+    pushUndo(); const segs = layerSegs(k); segs.splice(cc.i, 1);
+    if (!segs.length) { removeLayer(k, true); return; }
+    SEL.i = null;
+  } else if (kind === "lyr") { pushUndo(); LY.lines.splice(cc.i, 1); }
+  else if (kind === "bg") {
+    if (cc.i === 0) { toast("لا يمكن حذف أول صورة. اسحب حدّها لتقصيرها."); return; }
+    pushUndo(); ensureCustomStarts(S); GAL_STARTS.splice(cc.i, 1); SEL.i = null;
+  } else if (kind === "audio") {
+    if (audioFiles.length < 2) { toast("لا يمكن حذف آخر مقطع صوتي. استخدم «مسح الكل» لتغيير الملف."); return; }
+    pushUndo(); audioFiles.splice(cc.i, 1); SEL.i = null; onAudioListChanged(true);
+  } else { toast("لا يمكن حذف هذا المقطع."); return; }
+  afterEdit(k);
+}
+function addLayer(k) {
+  const L = LBY[k]; if (!L || isPresent(L)) return;
+  pushUndo();
+  setVal(L.master, true);
+  if (k !== "lyr") SEGS[k] = [{ a: PV.t > 0.3 ? r2(PV.t) : 0, b: null }];
+  saveTL(); selectLayer(k, k === "lyr" ? null : 0, true);
+  schedulePreview();
+  $("addMenu").hidden = true;
+}
+function moveLayer(k, j) {   // انقل الطبقة k إلى موضع j بين الطبقات الظاهرة (0 = الأعلى)
+  const P = ORDER.filter(x => isPresent(LBY[x]));
+  const i = P.indexOf(k); j = clamp(j, 0, P.length - 1);
+  if (i < 0 || i === j) return;
+  pushUndo();
+  const tgt = P[j], rest = ORDER.filter(x => x !== k), ti = rest.indexOf(tgt);
+  rest.splice(j < i ? ti : ti + 1, 0, k); ORDER = rest;
+  saveTL(); renderTimeline(); schedulePreview(); selectLayer(k, SEL.k === k ? SEL.i : null, false);
+}
+function removeLayer(k, noUndo) {
+  const L = LBY[k]; if (!L || L.always) return;
+  if (!noUndo) pushUndo();
+  setVal(L.master, false); delete SEGS[k];
+  saveTL(); showPanel("proj"); SEL.i = null;
+  schedulePreview();
+}
+function renderAddMenu() {
+  const m = $("addMenu"), avail = LAYERS.filter(L => !isPresent(L));
+  m.innerHTML = avail.length ? avail.map(L => '<button type="button" data-add="' + L.k + '"><i style="background:' + L.color + '"></i><span>' + L.name + "</span><small>" + L.hint + "</small></button>").join("") : '<div class="amempty">كل الطبقات مضافة</div>';
+}
+
+/* ---------- أحداث الشريط ---------- */
 (function initTimeline() {
   const inner = $("tlInner"), box = $("tlScroll");
   const seekEv = e => { const r = inner.getBoundingClientRect(); seek((e.clientX - r.left - LABELW) / TL.pps); };
-  let drag = false;
+  let drag = false, DR = null;
+  let GR = null;
   inner.addEventListener("pointerdown", e => {
-    if (!e.target.closest("#tlRul")) return;
-    drag = true; inner.setPointerCapture(e.pointerId); seekEv(e);
+    const gp = e.target.closest("[data-grip]");
+    if (gp) {
+      const k = gp.dataset.grip, rows = [...inner.querySelectorAll(".tlrow[data-k]")].filter(r => ORDER.includes(r.dataset.k));
+      GR = { k, rows, to: rows.findIndex(r => r.dataset.k === k) }; GR.from = GR.to;
+      gp.closest(".tlrow").classList.add("dragging");
+      inner.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    const clipEl = e.target.closest(".clip");
+    if (clipEl) {
+      const k = clipEl.dataset.k, i = +clipEl.dataset.i, tr = TL.tracks.find(t => t.k === k); if (!tr) return;
+      const wasSel = SEL.k === k && SEL.i === i;
+      if (e.pointerType === "touch" && !wasSel) return;   // اللمس: اضغط للتحديد أولاً، ثم اسحب (حتى لا يتعطل تمرير الشريط)
+      selectLayer(k, i, false);
+      const ad = ADP[tr.kind]; if (!ad) return;
+      const mode = e.target.classList.contains("l") ? "L" : e.target.classList.contains("r") ? "R" : "move";
+      if (mode === "move" && !ad.move) return;
+      const cl = tr.clips[i];
+      DR = { k, i, kind: tr.kind, mode, x0: e.clientX, o: { a: cl.a, b: cl.b }, el: clipEl, snap: snapState(), moved: false, cur: null };
+      TL.snaps = collectSnaps(k, i);
+      inner.setPointerCapture(e.pointerId); e.preventDefault();
+      return;
+    }
+    if (e.target.closest("#tlRul")) { drag = true; inner.setPointerCapture(e.pointerId); seekEv(e); }
   });
-  inner.addEventListener("pointermove", e => { if (drag) seekEv(e); });
-  inner.addEventListener("pointerup", () => { drag = false; });
-  inner.addEventListener("pointercancel", () => { drag = false; });
+  inner.addEventListener("pointermove", e => {
+    if (GR) {
+      let to = GR.rows.length - 1;
+      for (let i = 0; i < GR.rows.length; i++) { const r = GR.rows[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { to = i; break; } }
+      GR.rows.forEach((r, i) => r.classList.toggle("dropat", i === to && to !== GR.from));
+      GR.to = to; return;
+    }
+    if (drag) { seekEv(e); return; }
+    if (!DR) return;
+    if (Math.abs(e.clientX - DR.x0) > 3) DR.moved = true;
+    if (!DR.moved) return;
+    const r = ADP[DR.kind].calc(DR.mode, (e.clientX - DR.x0) / TL.pps, DR.o, PV.state, DR.k, DR.i);
+    if (!r) return;
+    DR.cur = r; DR.el.style.left = (r.a * TL.pps).toFixed(1) + "px"; DR.el.style.width = Math.max(4, (r.b - r.a) * TL.pps - 1).toFixed(1) + "px";
+    $("cbA").value = r2(r.a); $("cbB").value = r2(r.b); $("cbD").value = r2(r.b - r.a);
+  });
+  const end = () => {
+    drag = false;
+    if (GR) { const g = GR; GR = null; if (g.to !== g.from) moveLayer(g.k, g.to); else renderTimeline(); return; }
+    if (DR && DR.moved && DR.cur) { pushUndo(DR.snap); DR.cur.apply(DR.k, DR.i); const k = DR.k; DR = null; afterEdit(k); }
+    else DR = null;
+  };
+  inner.addEventListener("pointerup", end);
+  inner.addEventListener("pointercancel", () => { drag = false; DR = null; GR = null; renderTimeline(); });
   inner.addEventListener("click", e => {
     const eye = e.target.closest("[data-eye]");
     if (eye) { const k = eye.dataset.eye; PV.hidden.has(k) ? PV.hidden.delete(k) : PV.hidden.add(k); buildPreview(); return; }
     const nm = e.target.closest(".nm");
-    if (nm) { openSection(nm.closest(".tlrow").dataset.sec); return; }
+    if (nm) { selectLayer(nm.closest(".tlrow").dataset.k, null, true); return; }
+    const cl = e.target.closest(".clip");
+    if (cl) { if (!(SEL.k === cl.dataset.k && SEL.i === +cl.dataset.i)) selectLayer(cl.dataset.k, +cl.dataset.i, false); return; }
     if (e.target.closest(".tll") || e.target.closest("#tlRul")) return;
-    if (e.target.closest(".tlane")) seekEv(e);
+    const lane = e.target.closest(".tlane");
+    if (lane) { seekEv(e); const row = lane.closest(".tlrow"); if (row && row.dataset.k && row.dataset.k !== SEL.k) selectLayer(row.dataset.k, null, false); }
   });
-  inner.addEventListener("dblclick", e => { const c = e.target.closest(".clip"); if (c) openSection(c.closest(".tlrow").dataset.sec); });
   $("tlZoom").addEventListener("input", () => { PV.zoom = parseFloat($("tlZoom").value); renderTimeline(); });
   let lw = 0;
   new ResizeObserver(() => { const w = box.clientWidth; if (Math.abs(w - lw) > 2) { lw = w; renderTimeline(); } }).observe(box);
+
+  $("tlAdd").addEventListener("click", e => { e.stopPropagation(); const m = $("addMenu"); renderAddMenu(); m.hidden = !m.hidden; });
+  $("addMenu").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) addLayer(b.dataset.add); });
+  document.addEventListener("click", e => { if (!e.target.closest("#addMenu") && !e.target.closest("#tlAdd")) $("addMenu").hidden = true; });
+  $("tlCut").addEventListener("click", cutAtPlayhead);
+  $("tlDel").addEventListener("click", deleteSelected);
+  $("tlUndo").addEventListener("click", undo);
+  $("tlRedo").addEventListener("click", redo);
+  $("tlProj").addEventListener("click", () => selectLayer("proj", null, true));
+  $("inspProj").addEventListener("click", () => selectLayer("proj", null, false));
+  $("inspDel").addEventListener("click", () => removeLayer(SEL.k));
+  const step = d => { const P = ORDER.filter(x => isPresent(LBY[x])), i = P.indexOf(SEL.k); if (i >= 0) moveLayer(SEL.k, i + d); };
+  $("inspUp").addEventListener("click", () => step(-1));
+  $("inspDn").addEventListener("click", () => step(1));
+  undoBtns();
+
+  // حقول المقطع المحدد (ضبط دقيق بالأرقام)
+  const applyField = which => {
+    const cc = curClip(), S = PV.state; if (!cc || !S) return;
+    const ad = ADP[cc.tr.kind]; if (!ad) return;
+    let na = parseFloat($("cbA").value), nb = parseFloat($("cbB").value), nd = parseFloat($("cbD").value);
+    if (isNaN(na) || isNaN(nb) || isNaN(nd)) { renderClipBar(); return; }
+    if (which === "D") nb = na + nd;
+    const o = { a: cc.c.a, b: cc.c.b }, thr = TL.thr, sn = PV.snap;
+    PV.snap = false;
+    const snap0 = snapState(); let changed = false;
+    const ops = [];
+    if (Math.abs(na - o.a) > 1e-3 && ad.L(cc.i, cc.tr.clips.length)) { const r = ad.calc("L", na - o.a, o, S, cc.tr.k, cc.i); if (r) { ops.push(r); o.a = r.a; o.b = r.b; } }
+    if (Math.abs(nb - o.b) > 1e-3 && ad.R(cc.i, cc.tr.clips.length)) { const r = ad.calc("R", nb - o.b, o, S, cc.tr.k, cc.i); if (r) ops.push(r); }
+    PV.snap = sn;
+    if (!ops.length) { renderClipBar(); return; }
+    pushUndo(snap0); ops.forEach(r => r.apply(cc.tr.k, cc.i)); afterEdit(cc.tr.k);
+  };
+  $("cbA").addEventListener("change", () => applyField("A"));
+  $("cbB").addEventListener("change", () => applyField("B"));
+  $("cbD").addEventListener("change", () => applyField("D"));
+  $("cbA2P").addEventListener("click", () => { $("cbA").value = r2(PV.t); applyField("A"); });
+  $("cbB2P").addEventListener("click", () => { $("cbB").value = r2(PV.t); applyField("B"); });
+  $("cbTxt").addEventListener("change", () => {
+    const cc = curClip(); if (!cc || cc.tr.kind !== "lyr" || !LY.lines[cc.i]) return;
+    pushUndo(); LY.lines[cc.i].text = $("cbTxt").value; afterEdit("lyr");
+  });
+  const addLine = () => {
+    const txt = $("cbNew").value.trim() || "سطر جديد";
+    pushUndo(); const t = r2(Math.min(PV.t, Math.max(0, PV.state.T - 1))); LY.lines.push({ t, end: r2(Math.min(PV.state.T, t + 3)), text: txt }); $("cbNew").value = ""; afterEdit("lyr");
+  };
+  $("cbAddBtn").addEventListener("click", addLine);
+  $("cbNew").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addLine(); } });
+
+  document.addEventListener("keydown", e => {
+    if (!$("a2v").classList.contains("on") || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || "")) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (e.code === "Space") { e.preventDefault(); setPlaying(!PV.playing); }
+    else if (mod && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+    else if (mod && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); }
+    else if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteSelected(); }
+    else if (e.key.toLowerCase() === "s" && !mod) { e.preventDefault(); cutAtPlayhead(); }
+    else if (e.key === "ArrowLeft") seek(PV.t - (e.shiftKey ? 1 : 0.1));
+    else if (e.key === "ArrowRight") seek(PV.t + (e.shiftKey ? 1 : 0.1));
+  });
 })();
 
-$("a2v").addEventListener("input", e => { if (!e.target.closest(".tlcard")) schedulePreview(); });
-$("a2v").addEventListener("change", e => { if (!e.target.closest(".tlcard")) schedulePreview(); });
+$("a2v").addEventListener("input", e => { if (!e.target.closest(".tlcard") && !e.target.closest("#clipBar")) schedulePreview(); });
+$("a2v").addEventListener("change", e => { if (!e.target.closest(".tlcard") && !e.target.closest("#clipBar")) schedulePreview(); });
 
-/* ---------- ملفات الصوت (واحد أو أكثر) ---------- */
-let audioFiles = [];
+/* ---------- ملفات الصوت (واحد أو أكثر، مع قص الأجزاء) ---------- */
+let audioFiles = [];     // عناصرها { f: File, a: بداية بالثواني, b: نهاية أو null }
 const durCache = new Map();
 const fkey = f => f.name + "|" + f.size + "|" + f.lastModified;
 const isAudioFile = f => /^(audio|video)\//.test(f.type) || /\.(mp3|m4a|aac|wav|ogg|opus|flac|mp4|mov|webm|wma|amr)$/i.test(f.name);
@@ -3099,31 +3502,31 @@ const fmtR = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + 
 const fmtSize = b => b > MB ? (b / MB).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 
 function setAudioFiles(list, append) {
-  const inc = [...list].filter(isAudioFile);
-  audioFiles = append ? audioFiles.concat(inc.filter(f => !audioFiles.some(x => fkey(x) === fkey(f)))) : inc;
-  audioFiles.forEach(f => {
-    const k = fkey(f);
-    if (!durCache.has(k)) { durCache.set(k, 0); mediaDuration(f).then(d => { durCache.set(k, d || -1); onAudioListChanged(true); }); }
+  const inc = [...list].filter(isAudioFile).map(f => ({ f, a: 0, b: null }));
+  audioFiles = append ? audioFiles.concat(inc.filter(p => !audioFiles.some(x => fkey(x.f) === fkey(p.f)))) : inc;
+  audioFiles.forEach(p => {
+    const k = fkey(p.f);
+    if (!durCache.has(k)) { durCache.set(k, 0); mediaDuration(p.f).then(d => { durCache.set(k, d || -1); onAudioListChanged(true); }); }
   });
   onAudioListChanged(false);
 }
 function onAudioListChanged(fromProbe) {
   const n = audioFiles.length, drop = $("dropA");
-  const durs = audioFiles.map(f => durCache.get(fkey(f)) || 0);
-  const total = durs.every(d => d > 0) ? durs.reduce((a, b) => a + b, 0) : 0;
-  $("dropTitle").textContent = n === 0 ? "اختر ملفاً صوتياً أو أكثر (أو اسحبها هنا)" : n === 1 ? audioFiles[0].name : n + " ملفات صوتية";
-  $("dropSub").textContent = n === 0 ? "MP3 · M4A · WAV · OGG · FLAC …" : fmtSize(audioFiles.reduce((a, f) => a + f.size, 0)) + (total ? " · " + fmtR(total) : "");
+  const durs = audioFiles.map(partDur);
+  const total = n && durs.every(d => d > 0) ? durs.reduce((a, b) => a + b, 0) : 0;
+  $("dropTitle").textContent = n === 0 ? "اختر ملفاً صوتياً أو أكثر (أو اسحبها هنا)" : n === 1 ? audioFiles[0].f.name : n + " مقاطع صوتية";
+  $("dropSub").textContent = n === 0 ? "MP3 · M4A · WAV · OGG · FLAC …" : fmtSize(audioFiles.reduce((a, p) => a + p.f.size, 0)) + (total ? " · " + fmtR(total) : "");
   drop.classList.toggle("has", n > 0);
   const fl = $("fileList"); fl.hidden = n === 0;
   if (n) {
     fl.innerHTML = '<div class="fltool"><button class="btn sm" type="button" data-act="add">＋ إضافة ملفات</button><button class="btn sm" type="button" data-act="clear">مسح الكل</button><span class="sum">' +
       (n > 1 ? "الترتيب = ترتيب التشغيل" : "") + '</span></div>' +
-      (n > 1 ? audioFiles.map((f, i) => '<div class="frow"><span class="n">' + (i + 1) + '</span><span class="fn">' + esc(f.name) + '</span><span class="fd">' +
-        (durs[i] > 0 ? fmtR(durs[i]) + " · " : "") + fmtSize(f.size) + '</span><button type="button" data-act="up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button><button type="button" data-act="down" data-i="' + i + '"' + (i === n - 1 ? " disabled" : "") + '>↓</button><button type="button" data-act="del" data-i="' + i + '">✕</button></div>').join("") : "");
+      (n > 1 ? audioFiles.map((p, i) => '<div class="frow"><span class="n">' + (i + 1) + '</span><span class="fn">' + esc(p.f.name) + (p.a > 0 || p.b != null ? " ✂ " + fmtR(p.a) + "–" + (p.b == null ? "…" : fmtR(p.b)) : "") + '</span><span class="fd">' +
+        (durs[i] > 0 ? fmtR(durs[i]) + " · " : "") + fmtSize(p.f.size) + '</span><button type="button" data-act="up" data-i="' + i + '"' + (i === 0 ? " disabled" : "") + '>↑</button><button type="button" data-act="down" data-i="' + i + '"' + (i === n - 1 ? " disabled" : "") + '>↓</button><button type="button" data-act="del" data-i="' + i + '">✕</button></div>').join("") : "");
   }
   if (!$("a2vCancel").offsetParent) $("a2vGo").disabled = n === 0;
   if (!fromProbe) {
-    $("a2vStatus").textContent = n === 0 ? "اختر ملفاً صوتياً للبدء." : n === 1 ? "تم اختيار: " + audioFiles[0].name : "تم اختيار " + n + " ملفات — " + (getVal("mpMode") === "each" ? "سيُنشأ فيديو لكل ملف." : "ستُدمج في فيديو واحد متتابع.");
+    $("a2vStatus").textContent = n === 0 ? "اختر ملفاً صوتياً للبدء." : n === 1 ? "تم اختيار: " + audioFiles[0].f.name : "تم اختيار " + n + " ملفات — " + (getVal("mpMode") === "each" ? "سيُنشأ فيديو لكل ملف." : "ستُدمج في فيديو واحد متتابع.");
     $("a2vDl").style.display = "none"; $("a2vBar").value = 0;
     PV.fresh = true;
   }
@@ -3131,21 +3534,24 @@ function onAudioListChanged(fromProbe) {
 }
 (function () {
   const drop = $("dropA"), inp = $("a2vFile"), add = $("a2vAdd");
-  inp.addEventListener("change", () => { setAudioFiles(inp.files, false); inp.value = ""; });
-  add.addEventListener("change", () => { setAudioFiles(add.files, true); add.value = ""; });
+  inp.addEventListener("change", () => { pushUndo(); setAudioFiles(inp.files, false); inp.value = ""; });
+  add.addEventListener("change", () => { pushUndo(); setAudioFiles(add.files, true); add.value = ""; });
   $("fileList").addEventListener("click", e => {
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const i = +b.dataset.i, act = b.dataset.act;
-    if (act === "add") add.click();
-    else if (act === "clear") setAudioFiles([], false);
+    if (act === "add") { add.click(); return; }
+    pushUndo();
+    if (act === "clear") setAudioFiles([], false);
     else if (act === "del") { audioFiles.splice(i, 1); onAudioListChanged(false); }
     else if (act === "up" && i > 0) { [audioFiles[i - 1], audioFiles[i]] = [audioFiles[i], audioFiles[i - 1]]; onAudioListChanged(false); }
     else if (act === "down" && i < audioFiles.length - 1) { [audioFiles[i + 1], audioFiles[i]] = [audioFiles[i], audioFiles[i + 1]]; onAudioListChanged(false); }
   });
   ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) setAudioFiles(e.dataTransfer.files, false); });
+  drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) { pushUndo(); setAudioFiles(e.dataTransfer.files, false); } });
 })();
+TL_READY = true;
+schedulePreview();
 
 
 /* ----- النافذة المنبثقة ----- */
@@ -3200,7 +3606,7 @@ $("pvFClose").addEventListener("click", () => { PV.closed = true; updateFloat();
 
 applyFloatSize();
 schedulePreview();
-if (location.hash === "#debug") window.__avc = { drawAt, PV, setVal, fire, getVal, readCfg, pvBanks, buildPreview, createRenderer, ImageBank, prepareLyrics, parseLyrics };
+if (location.hash === "#debug") window.__avc = { ORDER: () => ORDER, moveLayer, SEGS: () => SEGS, LAYERS, SEL, selectLayer, addLayer, removeLayer, cutAtPlayhead, deleteSelected, undo, redo, getAudio: () => audioFiles, renderTimeline, TL, LY, drawAt, PV, setVal, fire, getVal, readCfg, pvBanks, buildPreview, createRenderer, ImageBank, prepareLyrics, parseLyrics };
 
 /* ======================================================
    الإخراج: على القرص (OPFS) للملفات الكبيرة، وإلا في الذاكرة
@@ -3314,7 +3720,8 @@ async function writeDynamicVideo(muxer, vcfg, totalFrames, renderer, an, fps, on
 }
 
 /* ---------- صوت ← فيديو ---------- */
-async function a2vConvert(files, st, bar, errRef) {
+async function a2vConvert(parts, st, bar, errRef) {
+  const files = parts.map(p => p.f || p);
   const cfg = readCfg();
   const { w, h, fps } = cfg;
   const multi = files.length > 1, speed = cfg.speed || 1;
@@ -3330,6 +3737,7 @@ async function a2vConvert(files, st, bar, errRef) {
 
   st.textContent = "جاري فتح الملف الصوتي...";
   const src0 = await openSource(files[0], null, null);
+  const trimOf = i => { const q = parts[i]; return q && q.f && (q.a > 0 || q.b != null) ? { a: q.a || 0, b: q.b == null ? Infinity : q.b } : null; };
   const TG = multi ? { sr: Math.round(src0.sampleRate), ch: 2 } : null;
 
   const maxDim = Math.round(Math.max(w, h) * 1.25);
@@ -3366,23 +3774,27 @@ async function a2vConvert(files, st, bar, errRef) {
       else st.textContent = needAnalysis ? "جاري معالجة الصوت وتحليل الإيقاع..." : "جاري معالجة الصوت...";
       const src = i === 0 ? src0 : await openSource(files[i], null, null);
       AUDIO_SPEED = speed; AUDIO_TARGET = TG ? { sr: TG.sr, ch: TG.ch, offsetUs } : null;
+      const TR = trimOf(i);
+      AUDIO_TRIM = TR ? { a: TR.a, b: TR.b, n: 0 } : null;
       let tap = baseTap;
-      if (baseTap && (speed !== 1 || multi)) {
+      if (baseTap && TR) { const tr0 = { n: 0 }, bt0 = baseTap; tap = (m, sr) => { const s0 = Math.max(0, Math.round(TR.a * sr) - tr0.n), e0 = Math.min(m.length, Math.round(TR.b * sr) - tr0.n); tr0.n += m.length; if (e0 > s0) bt0(m.subarray(s0, e0), sr); }; }
+      const tap1 = tap;
+      if (tap1 && (speed !== 1 || multi)) {
         let rs = null;
         tap = (m, sr) => {
           if (!m.length) return;
           const osr = TG ? TG.sr : sr, k = speed * sr / osr;
-          if (k === 1) { baseTap(m, osr); return; }
+          if (k === 1) { tap1(m, osr); return; }
           rs = rs || new SpeedRS(1, k);
-          const o = rs.process([m])[0]; if (o.length) baseTap(o, osr);
+          const o = rs.process([m])[0]; if (o.length) tap1(o, osr);
         };
       }
-      const durIn = await src.run(muxer, { copy: speed === 1 && !multi, bitrate: 128000, tap }, p => { bar.value = (i + p) / files.length * audioShare; }, errRef);
-      const d = durIn / speed;
+      const durIn = await src.run(muxer, { copy: speed === 1 && !multi && !TR, bitrate: 128000, tap }, p => { bar.value = (i + p) / files.length * audioShare; }, errRef);
+      const d = (TR ? Math.max(0.05, Math.min(durIn, TR.b) - TR.a) : durIn) / speed;
       tracks.push({ t0: offsetUs / 1e6, t1: offsetUs / 1e6 + d, name: baseName(files[i]) });
       offsetUs += Math.round(d * 1e6);
     }
-    AUDIO_SPEED = 1; AUDIO_TARGET = null;
+    AUDIO_SPEED = 1; AUDIO_TARGET = null; AUDIO_TRIM = null;
     const dur = offsetUs / 1e6;
 
     if (!out.disk && dyn) {
@@ -3409,7 +3821,7 @@ async function a2vConvert(files, st, bar, errRef) {
     muxer.finalize();
     return await out.finish();
   } catch (e) {
-    AUDIO_SPEED = 1; AUDIO_TARGET = null;
+    AUDIO_SPEED = 1; AUDIO_TARGET = null; AUDIO_TRIM = null;
     banks.bg.closeAll(); if (banks.ov) banks.ov.closeAll();
     await out.abort();
     throw e;
@@ -3429,14 +3841,14 @@ wire("a2v", async (_f, { st, bar, dl, errRef }) => {
       const blob = await a2vConvert([files[i]], subSt, subBar, errRef);
       let a = dl;
       if (i > 0) { a = dl.cloneNode(false); a.removeAttribute("id"); a._url = null; last.insertAdjacentElement("afterend", a); dl._extras.push(a); }
-      showResult(a, blob, baseName(files[i]) + ".mp4", "تحميل: " + baseName(files[i]));
+      showResult(a, blob, baseName(files[i].f) + ".mp4", "تحميل: " + baseName(files[i].f));
       last = a._share || a;
     }
   } else {
     const blob = await a2vConvert(files, st, bar, errRef);
     showResult(dl, blob, n > 1 ? "playlist-video.mp4" : "audio-video.mp4", "تحميل الفيديو MP4");
   }
-}, null, { custom: true, getFile: () => audioFiles[0] || null });
+}, null, { custom: true, getFile: () => audioFiles[0] ? audioFiles[0].f : null });
 
 /* ---------- فيديو ← صوت (مع اختيار المسار) ---------- */
 const trackSel = $("v2aTrack");
